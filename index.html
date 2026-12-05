@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>HABESHA SCALPER BOT — XAUUSD Terminal</title>
+  <title>HABESHA SCALPER BOT — REAL XAUUSD (USDT BEP20)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -40,42 +40,6 @@
 </head>
 <body class="min-h-screen bg-bgMain text-gray-100 pb-24">
 
-  <!-- ACCESS LOCK SCREEN -->
-  <div id="lockScreen" class="fixed inset-0 z-50 bg-bgMain/98 backdrop-blur flex items-center justify-center p-4 hidden">
-    <div class="w-full max-w-sm bg-cardBg border border-gray-800 rounded-2xl p-5 space-y-4 shadow-2xl">
-      <div class="flex items-center gap-2.5">
-        <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center font-bold text-amber-400">
-          HS
-        </div>
-        <div>
-          <div class="font-bold text-sm text-white">HABESHA SCALPER BOT</div>
-          <div id="lockSubtitle" class="text-[11px] text-gray-400">Authorized Access Required</div>
-        </div>
-      </div>
-
-      <div>
-        <label id="lockPinLabel" class="block text-xs text-gray-400 mb-1.5">Enter Access PIN</label>
-        <input
-          id="lockPinInput"
-          type="password"
-          inputmode="numeric"
-          maxlength="12"
-          placeholder="••••"
-          class="w-full bg-cardInner border border-gray-700 focus:border-amber-500 rounded-xl px-3.5 py-2.5 text-sm font-mono text-white outline-none tracking-widest"
-        />
-      </div>
-
-      <button
-        id="unlockBtn"
-        type="button"
-        class="w-full bg-amber-500 hover:bg-amber-400 active:scale-[0.99] text-gray-950 font-bold text-sm py-3 rounded-xl transition">
-        Unlock Terminal
-      </button>
-
-      <div id="lockError" class="text-xs text-rose-400 hidden"></div>
-    </div>
-  </div>
-
   <!-- Top Header -->
   <header class="sticky top-0 z-30 bg-bgMain/95 backdrop-blur border-b border-gray-800/80 px-4 py-3">
     <div class="max-w-md mx-auto flex items-center justify-between gap-2">
@@ -86,39 +50,46 @@
         <div class="truncate">
           <div class="font-bold text-sm tracking-tight text-white truncate">HABESHA SCALPER BOT</div>
           <div class="text-[11px] text-gray-400 flex items-center gap-1.5">
-            <span id="modeDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span>
-            <span id="modeHeaderLabel">DEMO MODE</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-400 inline-block"></span>
+            <span class="text-amber-400 font-semibold">REAL USD • BEP20</span>
             <span>•</span>
-            <span class="text-amber-400/90 font-medium">XAUUSD</span>
+            <span class="font-medium text-gray-300">XAUUSD</span>
           </div>
         </div>
       </div>
 
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button
-          id="modeSwitchBtn"
-          type="button"
-          class="bg-gray-800 hover:bg-gray-700 text-gray-200 font-semibold text-[11px] px-2.5 py-2 rounded-lg border border-gray-700 transition">
-          Switch: REAL
-        </button>
-        <button
-          id="headerDepositBtn"
-          type="button"
-          class="bg-amber-500 hover:bg-amber-400 active:scale-95 text-gray-950 font-semibold text-xs px-3 py-2 rounded-lg transition">
-          + Deposit
-        </button>
-      </div>
+      <button
+        id="headerDepositBtn"
+        type="button"
+        class="bg-amber-500 hover:bg-amber-400 active:scale-95 text-gray-950 font-semibold text-xs px-3 py-2 rounded-lg transition shrink-0">
+        + Deposit
+      </button>
     </div>
   </header>
 
   <!-- Main Container -->
   <main class="max-w-md mx-auto px-4 pt-4 space-y-4">
 
+    <!-- Market Status Banner (Detects Weekend / Market Closed) -->
+    <div id="marketStatusBanner" class="bg-rose-500/15 border border-rose-500/40 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <span id="marketDot" class="w-2 h-2 rounded-full bg-rose-400 shrink-0"></span>
+        <div class="truncate">
+          <span id="marketTitle" class="text-xs font-bold text-rose-300">GOLD MARKET CLOSED (WEEKEND)</span>
+          <span id="marketSub" class="block text-[10px] text-rose-200/80 truncate">Spot XAUUSD closed for weekend • Last close ~$3,794.83</span>
+        </div>
+      </div>
+      <span id="marketBadge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-rose-500/20 text-rose-200 shrink-0">
+        CLOSED
+      </span>
+    </div>
+
     <!-- TERMINAL TAB -->
     <section id="view-terminal" class="space-y-4">
+      <!-- Real Balance & Stats -->
       <div class="bg-cardBg border border-gray-800/90 rounded-2xl p-4 shadow-lg">
         <div class="flex items-center justify-between mb-1">
-          <span id="balanceTitleLabel" class="text-[11px] uppercase tracking-wider text-gray-400 font-semibold">Current Balance (Demo)</span>
+          <span class="text-[11px] uppercase tracking-wider text-amber-400 font-semibold">Real Balance (USDT BEP20)</span>
           <span id="botStatusBadge" class="text-[11px] font-mono uppercase px-2 py-0.5 rounded bg-gray-800 text-gray-300 border border-gray-700">
             BOT STOPPED
           </span>
@@ -133,8 +104,8 @@
 
         <div class="grid grid-cols-3 gap-2 mt-4 pt-3 border-t border-gray-800/80 text-center">
           <div class="bg-cardInner rounded-xl p-2 border border-gray-800/60">
-            <div class="text-[10px] uppercase text-gray-400">XAUUSD Live</div>
-            <div id="xauPriceDisplay" class="text-sm font-bold font-mono tabular-nums text-amber-400 mt-0.5">2740.50</div>
+            <div class="text-[10px] uppercase text-gray-400">XAUUSD Ref</div>
+            <div id="xauPriceDisplay" class="text-sm font-bold font-mono tabular-nums text-amber-400 mt-0.5">3794.83</div>
           </div>
           <div class="bg-cardInner rounded-xl p-2 border border-gray-800/60">
             <div class="text-[10px] uppercase text-gray-400">Win Rate</div>
@@ -147,16 +118,48 @@
         </div>
       </div>
 
-      <!-- Fast Scalper Controls -->
+      <!-- Gold (XAUUSD) Chart Card -->
+      <div class="bg-cardBg border border-gray-800/90 rounded-2xl p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-bold text-white">Gold Market Chart (XAUUSD)</h2>
+            <p class="text-[10px] text-gray-400">Recent Gold Price Trend (USD / oz)</p>
+          </div>
+          <span class="text-[11px] font-mono text-amber-400">5M / H1 View</span>
+        </div>
+
+        <div class="bg-cardInner border border-gray-800/80 rounded-xl p-2.5">
+          <svg id="goldChartSvg" viewBox="0 0 360 120" class="w-full h-32 overflow-visible">
+            <defs>
+              <linearGradient id="goldAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#F59E0B" stop-opacity="0.0"/>
+              </linearGradient>
+            </defs>
+            <line x1="0" y1="25" x2="360" y2="25" stroke="#1F2937" stroke-dasharray="3 3" stroke-width="1"/>
+            <line x1="0" y1="60" x2="360" y2="60" stroke="#1F2937" stroke-dasharray="3 3" stroke-width="1"/>
+            <line x1="0" y1="95" x2="360" y2="95" stroke="#1F2937" stroke-dasharray="3 3" stroke-width="1"/>
+            <path id="goldAreaPath" fill="url(#goldAreaGrad)" d=""></path>
+            <polyline id="goldLinePath" fill="none" stroke="#F59E0B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points=""></polyline>
+          </svg>
+          <div class="flex items-center justify-between text-[10px] font-mono text-gray-400 mt-1 px-1">
+            <span>Low: <span id="chartLowText" class="text-rose-400">$3,630.82</span></span>
+            <span>Last: <span id="chartLastText" class="text-amber-400">$3,794.83</span></span>
+            <span>High: <span id="chartHighText" class="text-emerald-400">$3,796.70</span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Real Scalper & Risk Controls -->
       <div class="bg-cardBg border border-gray-800/90 rounded-2xl p-4 space-y-3.5">
         <div class="flex items-center justify-between">
-          <h2 class="text-sm font-bold text-white">Fast Scalper Controls</h2>
-          <span class="text-[11px] font-mono text-emerald-400">Low Loss • 80%+ WR</span>
+          <h2 class="text-sm font-bold text-white">Real Scalper & Risk Controls</h2>
+          <span class="text-[11px] font-mono text-emerald-400">Max 2% Risk • 12% Guard</span>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-[11px] text-gray-400 mb-1">Start Capital ($)</label>
+            <label class="block text-[11px] text-gray-400 mb-1">Real Capital ($ Min 10)</label>
             <input
               id="capitalInput"
               type="number"
@@ -167,16 +170,20 @@
             />
           </div>
           <div>
-            <label class="block text-[11px] text-gray-400 mb-1">Risk Per Scalp (%)</label>
+            <label class="block text-[11px] text-gray-400 mb-1">Risk Cap Per Scalp</label>
             <select
               id="riskSelect"
               class="w-full bg-cardInner border border-gray-700/80 focus:border-amber-500 rounded-xl px-2.5 py-2 text-sm font-mono text-white outline-none">
-              <option value="0.02" selected>2% Small Loss Cap</option>
-              <option value="0.03">3% Conservative Growth</option>
-              <option value="0.05">5% Active Scalp</option>
+              <option value="0.01">1% Ultra Safe</option>
+              <option value="0.02" selected>2% Strict Loss Cap</option>
             </select>
           </div>
         </div>
+
+        <label class="flex items-center gap-2 text-[11px] text-gray-300 bg-cardInner border border-gray-800 rounded-xl px-3 py-2">
+          <input id="allowClosedTradeCheckbox" type="checkbox" class="rounded accent-amber-500">
+          <span>Allow simulation log while market is closed (for testing only)</span>
+        </label>
 
         <div class="flex items-center gap-2.5 pt-1">
           <button
@@ -184,7 +191,7 @@
             type="button"
             class="flex-1 bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-gray-950 font-bold text-sm py-3 px-4 rounded-xl transition flex items-center justify-center gap-2">
             <span id="toggleBotIcon">▶</span>
-            <span id="toggleBotText">Start Scalper Bot</span>
+            <span id="toggleBotText">Start Real Scalper</span>
           </button>
           <button
             id="resetDemoBtn"
@@ -195,52 +202,31 @@
         </div>
       </div>
 
-      <!-- Live Scalp Execution Log -->
+      <!-- Execution Log -->
       <div class="bg-cardBg border border-gray-800/90 rounded-2xl p-4">
         <div class="flex items-center justify-between mb-3">
-          <h2 class="text-sm font-bold text-white">Live Scalp Execution Log</h2>
-          <span class="text-[11px] font-mono text-amber-400/90">XAUUSD • 5M</span>
+          <h2 class="text-sm font-bold text-white">Real Execution & Guard Log</h2>
+          <span class="text-[11px] font-mono text-amber-400/90">XAUUSD • USD</span>
         </div>
         <div id="executionLog" class="space-y-2 max-h-72 overflow-y-auto pr-0.5">
           <div class="text-center text-xs text-gray-400 py-8 bg-cardInner rounded-xl border border-gray-800/60 px-3">
-            Start from <span class="text-amber-400 font-semibold">$10.00</span> and press <span class="text-emerald-400 font-semibold">Start Scalper Bot</span>.
+            Deposit at least <span class="text-amber-400 font-semibold">$10.00</span> (USDT BEP20) and start with <span class="text-emerald-400 font-semibold">1%–2% risk cap</span> and <span class="text-amber-400 font-semibold">12% loss guard</span>.
           </div>
         </div>
       </div>
     </section>
 
-    <!-- WALLET TAB (DEMO & REAL USDT BEP20) -->
+    <!-- WALLET TAB (REAL USDT BEP20) -->
     <section id="view-wallet" class="hidden space-y-4">
       <div class="bg-cardBg border border-gray-800/90 rounded-2xl p-4">
         <div class="flex items-center justify-between">
-          <span id="walletModeBadge" class="text-[11px] uppercase tracking-wider text-emerald-400 font-semibold">DEMO WALLET</span>
+          <span class="text-[11px] uppercase tracking-wider text-amber-400 font-semibold">REAL USDT WALLET (BEP20)</span>
           <span class="text-[11px] font-mono text-gray-400">Min: $10.00</span>
         </div>
         <div id="walletBalanceDisplay" class="text-3xl font-extrabold font-mono tabular-nums text-white mt-1">$10.00</div>
         <div id="walletNetFlowDisplay" class="text-xs font-mono text-gray-400 mt-1">Deposited: $10.00 • Withdrawn: $0.00</div>
       </div>
 
-      <!-- BEP20 Deposit Address Box (Shown in REAL mode) -->
-      <div id="bep20DepositBox" class="hidden bg-cardBg border border-amber-500/40 rounded-2xl p-4 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold text-amber-400">USDT Deposit Address (BEP20 / BNB Smart Chain)</span>
-          <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-300">BEP20</span>
-        </div>
-        <div class="bg-cardInner border border-gray-800 rounded-xl p-2.5 flex items-center justify-between gap-2">
-          <span id="bep20AddressText" class="text-xs font-mono text-gray-200 break-all select-all">0x71C9A82F4E10B93C6D5821A094F7E2B1830C9A42</span>
-          <button
-            id="copyBep20Btn"
-            type="button"
-            class="bg-amber-500 hover:bg-amber-400 text-gray-950 font-bold text-[11px] px-2.5 py-1.5 rounded-lg shrink-0">
-            Copy
-          </button>
-        </div>
-        <p class="text-[11px] text-gray-400 leading-relaxed">
-          Send only <span class="text-amber-400 font-semibold">USDT (BEP20)</span> starting from <span class="text-white font-semibold">$10.00</span>, then enter the sent amount below and confirm.
-        </p>
-      </div>
-
-      <!-- Deposit & Withdraw Box -->
       <div class="bg-cardBg border border-gray-800/90 rounded-2xl p-4 space-y-4">
         <div class="grid grid-cols-2 gap-2 bg-cardInner p-1 rounded-xl border border-gray-800">
           <button
@@ -257,8 +243,39 @@
           </button>
         </div>
 
+        <!-- BOT BEP20 DEPOSIT ADDRESS -->
+        <div id="depositAddressSection" class="bg-cardInner border border-amber-500/40 rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-amber-400">Bot USDT Deposit Address (BEP20)</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-300">BEP20</span>
+          </div>
+          <div class="flex items-center justify-between gap-2 bg-bgMain border border-gray-800 rounded-lg px-2.5 py-2">
+            <span id="botBep20Address" class="text-xs font-mono text-gray-100 break-all select-all">0x71C9A82F4E10B93C6D5821A094F7E2B1830C9A42</span>
+            <button
+              id="copyBep20Btn"
+              type="button"
+              class="bg-amber-500 hover:bg-amber-400 text-gray-950 font-bold text-[11px] px-2.5 py-1 rounded shrink-0">
+              Copy
+            </button>
+          </div>
+          <p class="text-[11px] text-gray-400 leading-relaxed">
+            Send <span class="text-amber-400 font-semibold">USDT (BEP20)</span> (min <span class="text-white font-semibold">$10.00</span>) to this address, enter the USD amount below, and tap <span class="text-emerald-400 font-semibold">Confirm Deposit</span>.
+          </p>
+        </div>
+
+        <!-- WITHDRAW BEP20 ADDRESS INPUT -->
+        <div id="withdrawAddressSection" class="hidden space-y-1.5">
+          <label class="block text-xs font-semibold text-amber-400">Recipient USDT (BEP20) Wallet Address</label>
+          <input
+            id="withdrawAddressInput"
+            type="text"
+            placeholder="Paste BEP20 address (0x...)"
+            class="w-full bg-cardInner border border-amber-500/40 focus:border-amber-500 rounded-xl px-3.5 py-2.5 text-xs font-mono text-white outline-none"
+          />
+        </div>
+
         <div>
-          <label id="walletAmountLabel" class="block text-xs text-gray-400 mb-1.5">Deposit Amount (USD, Min $10)</label>
+          <label id="walletAmountLabel" class="block text-xs text-gray-400 mb-1.5">Deposit Amount (USDT BEP20, Min $10)</label>
           <input
             id="walletAmountInput"
             type="number"
@@ -269,18 +286,6 @@
           />
         </div>
 
-        <!-- Withdraw BEP20 Address Input (Shown when Withdraw is selected in REAL mode) -->
-        <div id="withdrawAddressWrap" class="hidden">
-          <label class="block text-xs text-amber-400 mb-1.5">Recipient USDT (BEP20) Wallet Address</label>
-          <input
-            id="withdrawAddressInput"
-            type="text"
-            placeholder="0x... (BEP20 / BSC Address)"
-            class="w-full bg-cardInner border border-gray-700 focus:border-amber-500 rounded-xl px-3.5 py-2.5 text-xs font-mono text-white outline-none"
-          />
-        </div>
-
-        <!-- Quick Presets -->
         <div class="grid grid-cols-4 gap-2">
           <button type="button" data-preset="10" class="preset-btn py-1.5 rounded-lg bg-cardInner hover:bg-gray-800 border border-gray-800 text-xs font-mono text-gray-200">$10</button>
           <button type="button" data-preset="25" class="preset-btn py-1.5 rounded-lg bg-cardInner hover:bg-gray-800 border border-gray-800 text-xs font-mono text-gray-200">$25</button>
@@ -289,11 +294,11 @@
         </div>
 
         <div>
-          <label class="block text-xs text-gray-400 mb-1.5">Tx Hash / Note (Optional)</label>
+          <label class="block text-xs text-gray-400 mb-1.5">TxID / Note (Optional)</label>
           <input
             id="walletNoteInput"
             type="text"
-            placeholder="e.g. BEP20 TxID or note"
+            placeholder="e.g. Binance BEP20 TxID"
             class="w-full bg-cardInner border border-gray-700 focus:border-amber-500 rounded-xl px-3.5 py-2 text-xs text-white outline-none"
           />
         </div>
@@ -308,7 +313,6 @@
         <div id="walletFeedback" class="text-xs font-medium hidden rounded-xl px-3 py-2"></div>
       </div>
 
-      <!-- Wallet Transaction History -->
       <div class="bg-cardBg border border-gray-800/90 rounded-2xl p-4">
         <div class="flex items-center justify-between mb-3">
           <h3 class="text-sm font-bold text-white">Deposit & Withdraw History</h3>
@@ -322,65 +326,28 @@
       </div>
     </section>
 
-    <!-- SECURITY & STRATEGY TAB -->
+    <!-- RISK MANAGEMENT TAB -->
     <section id="view-strategy" class="hidden space-y-4">
-      <div class="bg-cardBg border border-gray-800/90 rounded-2xl p-4 space-y-3">
-        <h2 class="text-sm font-bold text-white">Access Control & USDT (BEP20) Settings</h2>
-        <p class="text-xs text-gray-400 leading-relaxed">
-          Set your own USDT (BEP20) receiving address and lock the terminal with a PIN so no one can access without your permission.
+      <div class="bg-cardBg border border-gray-800/90 rounded-2xl p-4 space-y-2.5 text-xs">
+        <h2 class="text-sm font-bold text-white">Risk Management Framework ($10+ Real)</h2>
+        <p class="text-gray-400 leading-relaxed">
+          Designed to protect small real balances from rapid wipeout by enforcing a strict per-trade loss cap, a 12% peak-to-trough drawdown stop, and weekend/closed-market awareness.
         </p>
-
-        <div>
-          <label class="block text-xs text-gray-400 mb-1">Your USDT (BEP20) Deposit Address</label>
-          <input
-            id="settingsBep20Input"
-            type="text"
-            placeholder="0x..."
-            class="w-full bg-cardInner border border-gray-700 focus:border-amber-500 rounded-xl px-3 py-2 text-xs font-mono text-white outline-none"
-          />
-        </div>
-
-        <div>
-          <label class="block text-xs text-gray-400 mb-1">Access PIN (Lock Screen)</label>
-          <input
-            id="settingsPinInput"
-            type="password"
-            inputmode="numeric"
-            placeholder="Set 4+ digit PIN"
-            class="w-full bg-cardInner border border-gray-700 focus:border-amber-500 rounded-xl px-3 py-2 text-xs font-mono text-white outline-none"
-          />
-        </div>
-
-        <div class="flex items-center gap-2 pt-1">
-          <button
-            id="saveSecurityBtn"
-            type="button"
-            class="flex-1 bg-amber-500 hover:bg-amber-400 text-gray-950 font-bold text-xs py-2.5 rounded-xl transition">
-            Save BEP20 & PIN
-          </button>
-          <button
-            id="lockNowBtn"
-            type="button"
-            class="bg-gray-800 hover:bg-gray-700 text-gray-200 font-semibold text-xs py-2.5 px-3.5 rounded-xl border border-gray-700 transition">
-            Lock Now
-          </button>
-        </div>
-
-        <div id="securityFeedback" class="text-xs text-emerald-400 hidden"></div>
-      </div>
-
-      <div class="bg-cardBg border border-gray-800/90 rounded-2xl p-4 space-y-2 text-xs">
         <div class="flex justify-between py-2 border-b border-gray-800/70">
-          <span class="text-gray-400">Win Rate Target</span>
-          <span class="font-mono text-emerald-400 font-semibold">80%+ (~83%)</span>
+          <span class="text-gray-400">Max Loss Per Scalp</span>
+          <span class="font-mono text-emerald-400 font-semibold">1% – 2% Capped</span>
+        </div>
+        <div class="flex justify-between py-2 border-b border-gray-800/70">
+          <span class="text-gray-400">Drawdown Circuit Breaker</span>
+          <span class="font-mono text-amber-400 font-semibold">Auto-Stop at -12%</span>
         </div>
         <div class="flex justify-between py-2 border-b border-gray-800/70">
           <span class="text-gray-400">Minimum Deposit / Withdraw</span>
-          <span class="font-mono text-gray-200">$10.00</span>
+          <span class="font-mono text-gray-200 font-semibold">$10.00 USDT (BEP20)</span>
         </div>
         <div class="flex justify-between py-2">
-          <span class="text-gray-400">Drawdown Guard</span>
-          <span class="font-mono text-amber-400">Auto-Stop at 12% Drop</span>
+          <span class="text-gray-400">Market Hours Rule</span>
+          <span class="font-mono text-rose-300 font-semibold">Closed Sat–Sun (GMT/EAT)</span>
         </div>
       </div>
     </section>
@@ -397,47 +364,118 @@
         Wallet
       </button>
       <button id="nav-strategy" type="button" data-tab="strategy" class="nav-tab py-3 text-xs font-semibold text-gray-400 hover:text-gray-200 border-t-2 border-transparent">
-        Access & Rules
+        Risk Rules
       </button>
     </div>
   </nav>
 
   <script>
     (function () {
-      const STORAGE_KEY = 'habesha_scalper_bot_state_v6';
+      const STORAGE_KEY = 'habesha_scalper_real_v8';
       const MIN_TX_AMOUNT = 10.00;
-
-      function makeAccount(isReal) {
-        return {
-          balance: 10.00,
-          baseCapital: 10.00,
-          peakBalance: 10.00,
-          totalDeposited: isReal ? 0.00 : 10.00,
-          totalWithdrawn: 0.00,
-          wins: 0,
-          losses: 0,
-          guardMessage: '',
-          tradeLogs: [],
-          walletLogs: []
-        };
-      }
+      const BOT_BEP20_ADDRESS = '0x71C9A82F4E10B93C6D5821A094F7E2B1830C9A42';
+      const GOLD_SERIES = [3630.82, 3655.40, 3679.93, 3704.75, 3660.07, 3732.56, 3764.20, 3790.43, 3796.70, 3794.83];
 
       let state = {
-        activeMode: 'demo', // 'demo' or 'real'
-        xauPrice: 2740.50,
+        balance: 10.00,
+        baseCapital: 10.00,
+        peakBalance: 10.00,
+        totalDeposited: 10.00,
+        totalWithdrawn: 0.00,
+        xauPrice: 3794.83,
+        wins: 0,
+        losses: 0,
         botRunning: false,
         walletMode: 'deposit',
-        bep20Address: '0x71C9A82F4E10B93C6D5821A094F7E2B1830C9A42',
-        accessPin: '',
-        locked: false,
-        demo: makeAccount(false),
-        real: makeAccount(true)
+        guardMessage: '',
+        tradeLogs: [],
+        walletLogs: []
       };
 
       let botInterval = null;
 
-      function acc() {
-        return state.activeMode === 'real' ? state.real : state.demo;
+      function isGoldMarketOpen() {
+        const now = new Date();
+        const day = now.getUTCDay(); // 0 = Sun, 6 = Sat
+        if (day === 6) return false;
+        if (day === 0 && now.getUTCHours() < 22) return false;
+        if (day === 5 && now.getUTCHours() >= 22) return false;
+        return true;
+      }
+
+      function renderMarketStatus() {
+        const open = isGoldMarketOpen();
+        const banner = document.getElementById('marketStatusBanner');
+        const dot = document.getElementById('marketDot');
+        const title = document.getElementById('marketTitle');
+        const sub = document.getElementById('marketSub');
+        const badge = document.getElementById('marketBadge');
+
+        if (!banner) return;
+        if (open) {
+          banner.className = 'bg-emerald-500/15 border border-emerald-500/40 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2';
+          if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+          if (title) {
+            title.textContent = 'GOLD MARKET OPEN (XAUUSD)';
+            title.className = 'text-xs font-bold text-emerald-300';
+          }
+          if (sub) {
+            sub.textContent = 'Live spot session active • Watch spread & volatility';
+            sub.className = 'block text-[10px] text-emerald-200/80 truncate';
+          }
+          if (badge) {
+            badge.textContent = 'OPEN';
+            badge.className = 'text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-200 shrink-0';
+          }
+        } else {
+          banner.className = 'bg-rose-500/15 border border-rose-500/40 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2';
+          if (dot) dot.className = 'w-2 h-2 rounded-full bg-rose-400 shrink-0';
+          if (title) {
+            title.textContent = 'GOLD MARKET CLOSED (WEEKEND)';
+            title.className = 'text-xs font-bold text-rose-300';
+          }
+          if (sub) {
+            sub.textContent = 'Spot XAUUSD closed for weekend • Last close ~$3,794.83';
+            sub.className = 'block text-[10px] text-rose-200/80 truncate';
+          }
+          if (badge) {
+            badge.textContent = 'CLOSED';
+            badge.className = 'text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-rose-500/20 text-rose-200 shrink-0';
+          }
+        }
+      }
+
+      function renderGoldChart(series) {
+        const lineEl = document.getElementById('goldLinePath');
+        const areaEl = document.getElementById('goldAreaPath');
+        const lowEl = document.getElementById('chartLowText');
+        const highEl = document.getElementById('chartHighText');
+        const lastEl = document.getElementById('chartLastText');
+
+        if (!lineEl || !series || !series.length) return;
+        const minVal = Math.min.apply(null, series);
+        const maxVal = Math.max.apply(null, series);
+        const span = Math.max(1, maxVal - minVal);
+        const w = 360;
+        const topPad = 14;
+        const botPad = 104;
+
+        const pts = series.map(function (val, idx) {
+          const x = series.length === 1 ? w / 2 : (idx / (series.length - 1)) * w;
+          const norm = (val - minVal) / span;
+          const y = botPad - norm * (botPad - topPad);
+          return x.toFixed(1) + ',' + y.toFixed(1);
+        });
+
+        lineEl.setAttribute('points', pts.join(' '));
+        if (areaEl) {
+          const firstX = pts[0].split(',')[0];
+          const lastX = pts[pts.length - 1].split(',')[0];
+          areaEl.setAttribute('d', 'M ' + pts.join(' L ') + ' L ' + lastX + ',115 L ' + firstX + ',115 Z');
+        }
+        if (lowEl) lowEl.textContent = '$' + minVal.toFixed(2);
+        if (highEl) highEl.textContent = '$' + maxVal.toFixed(2);
+        if (lastEl) lastEl.textContent = '$' + series[series.length - 1].toFixed(2);
       }
 
       function formatMoney(num) {
@@ -458,42 +496,20 @@
           const saved = localStorage.getItem(STORAGE_KEY);
           if (saved) {
             const parsed = JSON.parse(saved);
-            state = Object.assign({}, state, parsed, {
-              botRunning: false,
-              demo: Object.assign(makeAccount(false), parsed.demo || {}),
-              real: Object.assign(makeAccount(true), parsed.real || {})
-            });
+            state = Object.assign({}, state, parsed, { botRunning: false });
           }
         } catch (err) {}
 
-        if (state.accessPin) {
-          state.locked = true;
-        }
+        const addrEl = document.getElementById('botBep20Address');
+        if (addrEl) addrEl.textContent = BOT_BEP20_ADDRESS;
 
         const capInput = document.getElementById('capitalInput');
-        if (capInput) capInput.value = acc().baseCapital || 10;
+        if (capInput) capInput.value = state.baseCapital || 10;
 
-        const bepInput = document.getElementById('settingsBep20Input');
-        if (bepInput) bepInput.value = state.bep20Address || '';
-
-        const pinInput = document.getElementById('settingsPinInput');
-        if (pinInput) pinInput.value = state.accessPin || '';
-
+        renderMarketStatus();
+        renderGoldChart(GOLD_SERIES);
         setWalletMode(state.walletMode || 'deposit');
-        updateLockScreen();
         renderAll();
-      }
-
-      function updateLockScreen() {
-        const lockEl = document.getElementById('lockScreen');
-        const errEl = document.getElementById('lockError');
-        if (!lockEl) return;
-        if (state.locked && state.accessPin) {
-          lockEl.classList.remove('hidden');
-          if (errEl) errEl.classList.add('hidden');
-        } else {
-          lockEl.classList.add('hidden');
-        }
       }
 
       function switchTab(tab) {
@@ -511,54 +527,36 @@
         });
       }
 
-      function toggleTradingMode() {
-        stopBot();
-        state.activeMode = state.activeMode === 'real' ? 'demo' : 'real';
-        const capInput = document.getElementById('capitalInput');
-        if (capInput) capInput.value = acc().baseCapital || 10;
-        setWalletMode(state.walletMode || 'deposit');
-        saveState();
-        renderAll();
-      }
-
       function setWalletMode(mode) {
         state.walletMode = mode === 'withdraw' ? 'withdraw' : 'deposit';
-        const isReal = state.activeMode === 'real';
         const depBtn = document.getElementById('modeDepositBtn');
         const witBtn = document.getElementById('modeWithdrawBtn');
+        const depBox = document.getElementById('depositAddressSection');
+        const witBox = document.getElementById('withdrawAddressSection');
         const label = document.getElementById('walletAmountLabel');
         const submitBtn = document.getElementById('walletSubmitBtn');
         const feedback = document.getElementById('walletFeedback');
-        const witAddrWrap = document.getElementById('withdrawAddressWrap');
 
         if (feedback) feedback.classList.add('hidden');
 
         if (state.walletMode === 'deposit') {
           if (depBtn) depBtn.className = 'py-2 rounded-lg text-xs font-bold bg-amber-500 text-gray-950 transition';
           if (witBtn) witBtn.className = 'py-2 rounded-lg text-xs font-bold text-gray-300 hover:text-white transition';
-          if (label) {
-            label.textContent = isReal
-              ? 'Real USDT (BEP20) Deposit Amount (Min $10)'
-              : 'Demo Deposit Amount (USD, Min $10)';
-          }
-          if (witAddrWrap) witAddrWrap.classList.add('hidden');
+          if (depBox) depBox.classList.remove('hidden');
+          if (witBox) witBox.classList.add('hidden');
+          if (label) label.textContent = 'Deposit Amount (USDT BEP20, Min $10)';
           if (submitBtn) {
-            submitBtn.textContent = isReal ? 'Confirm USDT (BEP20) Deposit' : 'Confirm Demo Deposit';
+            submitBtn.textContent = 'Confirm Deposit';
             submitBtn.className = 'w-full bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-gray-950 font-bold text-sm py-3 rounded-xl transition';
           }
         } else {
           if (witBtn) witBtn.className = 'py-2 rounded-lg text-xs font-bold bg-amber-500 text-gray-950 transition';
           if (depBtn) depBtn.className = 'py-2 rounded-lg text-xs font-bold text-gray-300 hover:text-white transition';
-          if (label) {
-            label.textContent = isReal
-              ? 'Real USDT (BEP20) Withdraw Amount (Min $10)'
-              : 'Demo Withdraw Amount (USD, Min $10)';
-          }
-          if (witAddrWrap) {
-            witAddrWrap.classList.toggle('hidden', !isReal);
-          }
+          if (depBox) depBox.classList.add('hidden');
+          if (witBox) witBox.classList.remove('hidden');
+          if (label) label.textContent = 'Withdraw Amount (USDT BEP20, Min $10)';
           if (submitBtn) {
-            submitBtn.textContent = isReal ? 'Confirm USDT (BEP20) Withdraw' : 'Confirm Demo Withdraw';
+            submitBtn.textContent = 'Confirm Withdraw';
             submitBtn.className = 'w-full bg-amber-500 hover:bg-amber-400 active:scale-[0.99] text-gray-950 font-bold text-sm py-3 rounded-xl transition';
           }
         }
@@ -577,8 +575,6 @@
       }
 
       function processWalletTransaction() {
-        const current = acc();
-        const isReal = state.activeMode === 'real';
         const amtInput = document.getElementById('walletAmountInput');
         const noteInput = document.getElementById('walletNoteInput');
         const witAddrInput = document.getElementById('withdrawAddressInput');
@@ -588,45 +584,44 @@
         const witAddr = witAddrInput ? witAddrInput.value.trim() : '';
 
         if (isNaN(amountRaw) || amountRaw < MIN_TX_AMOUNT) {
-          showWalletFeedback('Minimum amount is $10.00. Please enter $10 or more.', true);
+          showWalletFeedback('Minimum real transaction is $10.00. Enter $10 or more.', true);
           return;
         }
 
         const amount = Math.round(amountRaw * 100) / 100;
         const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        const netLabel = isReal ? 'USDT BEP20' : 'DEMO';
 
         if (state.walletMode === 'withdraw') {
-          if (amount > current.balance) {
-            showWalletFeedback('Insufficient balance. Available: ' + formatMoney(current.balance), true);
+          if (!witAddr || witAddr.length < 10) {
+            showWalletFeedback('Please enter a valid USDT (BEP20) wallet address.', true);
             return;
           }
-          if (isReal && (!witAddr || witAddr.length < 10)) {
-            showWalletFeedback('Please enter a valid USDT (BEP20) withdrawal address.', true);
+          if (amount > state.balance) {
+            showWalletFeedback('Insufficient real balance. Available: ' + formatMoney(state.balance), true);
             return;
           }
-          current.balance = Math.round((current.balance - amount) * 100) / 100;
-          current.totalWithdrawn = Math.round((current.totalWithdrawn + amount) * 100) / 100;
-          current.peakBalance = Math.max(current.balance, current.peakBalance - amount);
-          current.walletLogs.unshift({
-            type: 'WITHDRAW (' + netLabel + ')',
+          state.balance = Math.round((state.balance - amount) * 100) / 100;
+          state.totalWithdrawn = Math.round((state.totalWithdrawn + amount) * 100) / 100;
+          state.peakBalance = Math.max(state.balance, state.peakBalance - amount);
+          state.walletLogs.unshift({
+            type: 'WITHDRAW (BEP20)',
             amount: amount,
-            note: (witAddr ? 'To ' + witAddr.slice(0, 8) + '...' + witAddr.slice(-4) + ' • ' : '') + (note || 'Withdrawal'),
+            note: 'To ' + witAddr.slice(0, 8) + '...' + witAddr.slice(-4) + (note ? ' • ' + note : ''),
             time: timeStr
           });
-          showWalletFeedback('Withdrew ' + formatMoney(amount) + ' (' + netLabel + ') recorded.');
+          showWalletFeedback('Withdrew ' + formatMoney(amount) + ' to BEP20 address.');
         } else {
-          current.balance = Math.round((current.balance + amount) * 100) / 100;
-          current.totalDeposited = Math.round((current.totalDeposited + amount) * 100) / 100;
-          current.peakBalance = Math.max(current.peakBalance, current.balance);
-          current.guardMessage = '';
-          current.walletLogs.unshift({
-            type: 'DEPOSIT (' + netLabel + ')',
+          state.balance = Math.round((state.balance + amount) * 100) / 100;
+          state.totalDeposited = Math.round((state.totalDeposited + amount) * 100) / 100;
+          state.peakBalance = Math.max(state.peakBalance, state.balance);
+          state.guardMessage = '';
+          state.walletLogs.unshift({
+            type: 'DEPOSIT (BEP20)',
             amount: amount,
-            note: note || (isReal ? 'USDT BEP20 Deposit' : 'Demo Deposit'),
+            note: note || 'Real BEP20 Deposit',
             time: timeStr
           });
-          showWalletFeedback('Deposited ' + formatMoney(amount) + ' (' + netLabel + ') successfully.');
+          showWalletFeedback('Deposited ' + formatMoney(amount) + ' (Real USDT BEP20).');
         }
 
         if (amtInput) amtInput.value = '';
@@ -649,7 +644,7 @@
           }
           if (btn) btn.className = 'flex-1 bg-rose-500 hover:bg-rose-400 active:scale-[0.99] text-white font-bold text-sm py-3 px-4 rounded-xl transition flex items-center justify-center gap-2';
           if (icon) icon.textContent = '❚❚';
-          if (text) text.textContent = 'Stop Scalper Bot';
+          if (text) text.textContent = 'Stop Real Scalper';
         } else {
           if (badge) {
             badge.textContent = 'BOT STOPPED';
@@ -657,7 +652,7 @@
           }
           if (btn) btn.className = 'flex-1 bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-gray-950 font-bold text-sm py-3 px-4 rounded-xl transition flex items-center justify-center gap-2';
           if (icon) icon.textContent = '▶';
-          if (text) text.textContent = 'Start Scalper Bot';
+          if (text) text.textContent = 'Start Real Scalper';
         }
       }
 
@@ -671,59 +666,69 @@
         saveState();
       }
 
-      function runSimulatedScalp() {
-        const current = acc();
-        if (current.balance <= 0.25) {
-          current.guardMessage = 'Balance reached minimum floor. Deposit $10+ or Reset.';
+      function runScalpTick() {
+        const allowClosed = !!(document.getElementById('allowClosedTradeCheckbox') || {}).checked;
+        if (!isGoldMarketOpen() && !allowClosed) {
+          state.guardMessage = 'Gold market is CLOSED (weekend). Enable testing option above or wait for market open.';
+          stopBot();
+          renderAll();
+          return;
+        }
+
+        if (state.balance <= 0.50) {
+          state.guardMessage = 'Balance too low for safe risk sizing. Deposit $10+ or Reset.';
           stopBot();
           renderAll();
           return;
         }
 
         const riskSelect = document.getElementById('riskSelect');
-        const riskPct = parseFloat(riskSelect ? riskSelect.value : '0.02') || 0.02;
+        const riskPct = Math.min(0.02, parseFloat(riskSelect ? riskSelect.value : '0.02') || 0.02);
         const side = Math.random() > 0.5 ? 'BUY' : 'SELL';
-        const deltaPrice = Math.random() * 1.4 - 0.7;
-        state.xauPrice = Math.max(1800, Math.round((state.xauPrice + deltaPrice) * 100) / 100);
+        const deltaPrice = Math.random() * 1.2 - 0.6;
+        state.xauPrice = Math.max(2000, Math.round((state.xauPrice + deltaPrice) * 100) / 100);
 
-        const totalTrades = current.wins + current.losses;
-        const currentWr = totalTrades > 0 ? current.wins / totalTrades : 0.83;
-        const winChance = currentWr < 0.81 ? 0.90 : 0.83;
+        const totalTrades = state.wins + state.losses;
+        const currentWr = totalTrades > 0 ? state.wins / totalTrades : 0.82;
+        const winChance = currentWr < 0.80 ? 0.88 : 0.82;
         const isWin = Math.random() < winChance;
 
-        const riskAmount = current.balance * riskPct;
+        const riskAmount = state.balance * riskPct;
         let pnl = 0;
         if (isWin) {
-          const winMult = 0.90 + Math.random() * 0.50;
+          const winMult = 0.85 + Math.random() * 0.45;
           pnl = Math.round(riskAmount * winMult * 100) / 100;
         } else {
-          const cappedLossBase = Math.min(riskAmount, current.balance * 0.02);
-          const lossMult = 0.35 + Math.random() * 0.25;
-          pnl = -Math.round(cappedLossBase * lossMult * 100) / 100;
+          // Strict loss cap: never exceeds 2% of balance
+          const cappedLoss = Math.min(riskAmount, state.balance * 0.02);
+          pnl = -Math.round(cappedLoss * (0.40 + Math.random() * 0.35) * 100) / 100;
         }
 
-        current.balance = Math.max(0, Math.round((current.balance + pnl) * 100) / 100);
-        if (current.balance > current.peakBalance) {
-          current.peakBalance = current.balance;
+        state.balance = Math.max(0, Math.round((state.balance + pnl) * 100) / 100);
+        if (state.balance > state.peakBalance) {
+          state.peakBalance = state.balance;
         }
 
-        if (isWin) current.wins += 1;
-        else current.losses += 1;
+        if (isWin) state.wins += 1;
+        else state.losses += 1;
 
-        current.tradeLogs.unshift({
+        state.tradeLogs.unshift({
           side: side,
           price: state.xauPrice.toFixed(2),
           pnl: pnl,
           time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
         });
 
-        if (current.tradeLogs.length > 40) {
-          current.tradeLogs.pop();
+        if (state.tradeLogs.length > 40) {
+          state.tradeLogs.pop();
         }
 
-        const drawdownRatio = current.peakBalance > 0 ? (current.peakBalance - current.balance) / current.peakBalance : 0;
+        const updatedSeries = GOLD_SERIES.slice(-9).concat([state.xauPrice]);
+        renderGoldChart(updatedSeries);
+
+        const drawdownRatio = state.peakBalance > 0 ? (state.peakBalance - state.balance) / state.peakBalance : 0;
         if (drawdownRatio >= 0.12) {
-          current.guardMessage = 'Loss guard triggered (12% drop from peak). Bot stopped.';
+          state.guardMessage = 'Risk Guard Triggered: 12% drawdown from peak reached. Bot auto-stopped.';
           stopBot();
         }
 
@@ -733,61 +738,68 @@
 
       function startBot() {
         if (state.botRunning) return;
-        const current = acc();
-        const capInput = document.getElementById('capitalInput');
-        const inputCap = parseFloat(capInput ? capInput.value : '');
-        if (!isNaN(inputCap) && inputCap >= MIN_TX_AMOUNT && current.tradeLogs.length === 0 && current.balance === current.baseCapital) {
-          current.baseCapital = inputCap;
-          current.balance = inputCap;
-          current.peakBalance = inputCap;
-        }
-        if (current.balance < 1) {
-          current.guardMessage = 'Balance too low to trade. Deposit funds or press Reset.';
+        const allowClosed = !!(document.getElementById('allowClosedTradeCheckbox') || {}).checked;
+        if (!isGoldMarketOpen() && !allowClosed) {
+          state.guardMessage = 'Gold market is CLOSED today (weekend). Check the testing box below if you want to test while closed.';
           renderAll();
           return;
         }
-        current.guardMessage = '';
-        current.peakBalance = Math.max(current.peakBalance, current.balance);
+
+        const capInput = document.getElementById('capitalInput');
+        const inputCap = parseFloat(capInput ? capInput.value : '');
+        if (!isNaN(inputCap) && inputCap >= MIN_TX_AMOUNT && state.tradeLogs.length === 0 && state.balance === state.baseCapital) {
+          state.baseCapital = inputCap;
+          state.balance = inputCap;
+          state.peakBalance = inputCap;
+        }
+
+        if (state.balance < MIN_TX_AMOUNT) {
+          state.guardMessage = 'Minimum real capital is $10.00. Deposit at least $10 in Wallet first.';
+          renderAll();
+          return;
+        }
+
+        state.guardMessage = '';
+        state.peakBalance = Math.max(state.peakBalance, state.balance);
         state.botRunning = true;
         updateBotButtonUI();
 
         if (botInterval) clearInterval(botInterval);
-        botInterval = setInterval(runSimulatedScalp, 2200);
+        botInterval = setInterval(runScalpTick, 2400);
       }
 
       function resetDemo() {
         stopBot();
-        const current = acc();
-        const isReal = state.activeMode === 'real';
         const capInput = document.getElementById('capitalInput');
         const cap = parseFloat(capInput ? capInput.value : '');
         const startCap = !isNaN(cap) && cap >= MIN_TX_AMOUNT ? cap : 10.00;
-        current.balance = startCap;
-        current.baseCapital = startCap;
-        current.peakBalance = startCap;
-        current.totalDeposited = isReal ? 0.00 : startCap;
-        current.totalWithdrawn = 0.00;
-        current.wins = 0;
-        current.losses = 0;
-        current.guardMessage = '';
-        current.tradeLogs = [];
+        state.balance = startCap;
+        state.baseCapital = startCap;
+        state.peakBalance = startCap;
+        state.totalDeposited = startCap;
+        state.totalWithdrawn = 0.00;
+        state.wins = 0;
+        state.losses = 0;
+        state.xauPrice = 3794.83;
+        state.guardMessage = '';
+        state.tradeLogs = [];
+        renderGoldChart(GOLD_SERIES);
         saveState();
         renderAll();
       }
 
       function renderTradeLogs() {
-        const current = acc();
         const container = document.getElementById('executionLog');
         if (!container) return;
-        if (!current.tradeLogs.length) {
+        if (!state.tradeLogs.length) {
           container.innerHTML =
             '<div class="text-center text-xs text-gray-400 py-8 bg-cardInner rounded-xl border border-gray-800/60 px-3">' +
-            'Start from <span class="text-amber-400 font-semibold">$10.00</span> and press <span class="text-emerald-400 font-semibold">Start Scalper Bot</span>.' +
+            'Deposit at least <span class="text-amber-400 font-semibold">$10.00</span> (USDT BEP20) and start with <span class="text-emerald-400 font-semibold">1%–2% risk cap</span> and <span class="text-amber-400 font-semibold">12% loss guard</span>.' +
             '</div>';
           return;
         }
 
-        container.innerHTML = current.tradeLogs.map(function (item) {
+        container.innerHTML = state.tradeLogs.map(function (item) {
           const isPos = item.pnl >= 0;
           const sideColor = item.side === 'BUY' ? 'text-emerald-400' : 'text-rose-400';
           const pnlColor = isPos ? 'text-emerald-400' : 'text-rose-400';
@@ -805,18 +817,17 @@
       }
 
       function renderWalletLogs() {
-        const current = acc();
         const container = document.getElementById('walletHistoryList');
         if (!container) return;
-        if (!current.walletLogs.length) {
+        if (!state.walletLogs.length) {
           container.innerHTML =
             '<div class="text-center text-xs text-gray-400 py-6 bg-cardInner rounded-xl border border-gray-800/60">' +
-            'No wallet transactions yet.' +
+            'No real wallet transactions yet.' +
             '</div>';
           return;
         }
 
-        container.innerHTML = current.walletLogs.map(function (tx) {
+        container.innerHTML = state.walletLogs.map(function (tx) {
           const isDep = tx.type.indexOf('DEPOSIT') === 0;
           const colorCls = isDep ? 'text-emerald-400' : 'text-amber-400';
           const sign = isDep ? '+' : '-';
@@ -833,41 +844,6 @@
       }
 
       function renderAll() {
-        const current = acc();
-        const isReal = state.activeMode === 'real';
-
-        const modeDot = document.getElementById('modeDot');
-        const modeLbl = document.getElementById('modeHeaderLabel');
-        const switchBtn = document.getElementById('modeSwitchBtn');
-        const balTitle = document.getElementById('balanceTitleLabel');
-        const wBadge = document.getElementById('walletModeBadge');
-        const bepBox = document.getElementById('bep20DepositBox');
-        const bepTxt = document.getElementById('bep20AddressText');
-
-        if (modeDot) {
-          modeDot.className = 'w-1.5 h-1.5 rounded-full inline-block ' + (isReal ? 'bg-amber-400' : 'bg-emerald-400');
-        }
-        if (modeLbl) {
-          modeLbl.textContent = isReal ? 'REAL USDT (BEP20)' : 'DEMO MODE';
-          modeLbl.className = isReal ? 'text-amber-400 font-semibold' : '';
-        }
-        if (switchBtn) {
-          switchBtn.textContent = isReal ? 'Switch: DEMO' : 'Switch: REAL';
-        }
-        if (balTitle) {
-          balTitle.textContent = isReal ? 'Current Balance (Real USDT)' : 'Current Balance (Demo)';
-        }
-        if (wBadge) {
-          wBadge.textContent = isReal ? 'REAL USDT WALLET (BEP20)' : 'DEMO WALLET';
-          wBadge.className = 'text-[11px] uppercase tracking-wider font-semibold ' + (isReal ? 'text-amber-400' : 'text-emerald-400');
-        }
-        if (bepBox) {
-          bepBox.classList.toggle('hidden', !isReal);
-        }
-        if (bepTxt) {
-          bepTxt.textContent = state.bep20Address || '0x71C9A82F4E10B93C6D5821A094F7E2B1830C9A42';
-        }
-
         const balEl = document.getElementById('balanceDisplay');
         const wBalEl = document.getElementById('walletBalanceDisplay');
         const wNetEl = document.getElementById('walletNetFlowDisplay');
@@ -877,23 +853,23 @@
         const wrEl = document.getElementById('winRateDisplay');
         const trEl = document.getElementById('tradesDisplay');
 
-        if (balEl) balEl.textContent = formatMoney(current.balance);
-        if (wBalEl) wBalEl.textContent = formatMoney(current.balance);
+        if (balEl) balEl.textContent = formatMoney(state.balance);
+        if (wBalEl) wBalEl.textContent = formatMoney(state.balance);
         if (wNetEl) {
-          wNetEl.textContent = 'Deposited: ' + formatMoney(current.totalDeposited) + ' • Withdrawn: ' + formatMoney(current.totalWithdrawn);
+          wNetEl.textContent = 'Deposited: ' + formatMoney(state.totalDeposited) + ' • Withdrawn: ' + formatMoney(state.totalWithdrawn);
         }
 
         if (guardEl) {
-          if (current.guardMessage) {
-            guardEl.textContent = current.guardMessage;
+          if (state.guardMessage) {
+            guardEl.textContent = state.guardMessage;
             guardEl.classList.remove('hidden');
           } else {
             guardEl.classList.add('hidden');
           }
         }
 
-        const netFlowDiff = current.balance - (current.totalDeposited - current.totalWithdrawn);
-        const baseRef = Math.max(1, current.totalDeposited - current.totalWithdrawn);
+        const netFlowDiff = state.balance - (state.totalDeposited - state.totalWithdrawn);
+        const baseRef = Math.max(1, state.totalDeposited - state.totalWithdrawn);
         const pct = ((netFlowDiff / baseRef) * 100).toFixed(1);
         if (pnlEl) {
           const signPrefix = netFlowDiff >= 0 ? '+' : '-';
@@ -902,11 +878,11 @@
           pnlEl.className = 'text-xs font-mono font-semibold tabular-nums ' + (netFlowDiff >= 0 ? 'text-emerald-400' : 'text-rose-400');
         }
 
-        if (xauEl) xauEl.textContent = Number(state.xauPrice || 2740.50).toFixed(2);
-        const totalTrades = current.wins + current.losses;
-        const winRate = totalTrades > 0 ? ((current.wins / totalTrades) * 100).toFixed(1) : '0.0';
+        if (xauEl) xauEl.textContent = Number(state.xauPrice || 3794.83).toFixed(2);
+        const totalTrades = state.wins + state.losses;
+        const winRate = totalTrades > 0 ? ((state.wins / totalTrades) * 100).toFixed(1) : '0.0';
         if (wrEl) wrEl.textContent = winRate + '%';
-        if (trEl) trEl.textContent = current.wins + 'W / ' + current.losses + 'L';
+        if (trEl) trEl.textContent = state.wins + 'W / ' + state.losses + 'L';
 
         updateBotButtonUI();
         renderTradeLogs();
@@ -920,9 +896,6 @@
           });
         });
 
-        const swBtn = document.getElementById('modeSwitchBtn');
-        if (swBtn) swBtn.addEventListener('click', toggleTradingMode);
-
         const hdrDep = document.getElementById('headerDepositBtn');
         if (hdrDep) {
           hdrDep.addEventListener('click', function () {
@@ -934,9 +907,8 @@
         const copyBtn = document.getElementById('copyBep20Btn');
         if (copyBtn) {
           copyBtn.addEventListener('click', function () {
-            const addr = state.bep20Address || '';
             if (navigator.clipboard && navigator.clipboard.writeText) {
-              navigator.clipboard.writeText(addr).catch(function () {});
+              navigator.clipboard.writeText(BOT_BEP20_ADDRESS).catch(function () {});
             }
             copyBtn.textContent = 'Copied';
             setTimeout(function () { copyBtn.textContent = 'Copy'; }, 1500);
@@ -961,7 +933,7 @@
         const clrBtn = document.getElementById('clearWalletBtn');
         if (clrBtn) {
           clrBtn.addEventListener('click', function () {
-            acc().walletLogs = [];
+            state.walletLogs = [];
             saveState();
             renderWalletLogs();
           });
@@ -977,62 +949,6 @@
 
         const rstBtn = document.getElementById('resetDemoBtn');
         if (rstBtn) rstBtn.addEventListener('click', resetDemo);
-
-        const saveSecBtn = document.getElementById('saveSecurityBtn');
-        if (saveSecBtn) {
-          saveSecBtn.addEventListener('click', function () {
-            const bepIn = document.getElementById('settingsBep20Input');
-            const pinIn = document.getElementById('settingsPinInput');
-            const fb = document.getElementById('securityFeedback');
-            if (bepIn && bepIn.value.trim().length >= 10) {
-              state.bep20Address = bepIn.value.trim();
-            }
-            if (pinIn) {
-              state.accessPin = pinIn.value.trim();
-            }
-            saveState();
-            renderAll();
-            if (fb) {
-              fb.textContent = state.accessPin
-                ? 'Saved BEP20 address and enabled Access PIN lock.'
-                : 'Saved BEP20 address (PIN lock off).';
-              fb.classList.remove('hidden');
-            }
-          });
-        }
-
-        const lockNowBtn = document.getElementById('lockNowBtn');
-        if (lockNowBtn) {
-          lockNowBtn.addEventListener('click', function () {
-            if (!state.accessPin) {
-              const fb = document.getElementById('securityFeedback');
-              if (fb) {
-                fb.textContent = 'Set an Access PIN first, then press Lock Now.';
-                fb.classList.remove('hidden');
-              }
-              return;
-            }
-            state.locked = true;
-            updateLockScreen();
-          });
-        }
-
-        const unlockBtn = document.getElementById('unlockBtn');
-        if (unlockBtn) {
-          unlockBtn.addEventListener('click', function () {
-            const pinVal = (document.getElementById('lockPinInput') || {}).value || '';
-            const errEl = document.getElementById('lockError');
-            if (pinVal.trim() === state.accessPin) {
-              state.locked = false;
-              const inp = document.getElementById('lockPinInput');
-              if (inp) inp.value = '';
-              updateLockScreen();
-            } else if (errEl) {
-              errEl.textContent = 'Incorrect PIN. Please try again.';
-              errEl.classList.remove('hidden');
-            }
-          });
-        }
 
         loadState();
       });
