@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>HABESHA SCALPER BOT — REAL XAUUSD (USDT BEP20)</title>
+  <title>HABESHA SCALPER BOT — REAL ACCOUNT</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -40,6 +40,39 @@
 </head>
 <body class="min-h-screen bg-bgMain text-gray-100 pb-24">
 
+  <!-- REAL ACCOUNT LOGIN MODAL -->
+  <div id="realLoginModal" class="fixed inset-0 z-50 bg-bgMain/95 backdrop-blur flex items-center justify-center p-4 hidden">
+    <div class="w-full max-w-sm bg-cardBg border border-amber-500/40 rounded-2xl p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <div class="text-xs uppercase tracking-wider text-amber-400 font-bold">REAL ACCOUNT LOGIN</div>
+          <div id="loginSubtitle" class="text-[11px] text-gray-400 mt-0.5">Enter your Real Account PIN to continue</div>
+        </div>
+        <button id="closeLoginBtn" type="button" class="text-xs text-gray-400 hover:text-white px-2 py-1">✕</button>
+      </div>
+
+      <div>
+        <label class="block text-xs text-gray-400 mb-1">Real Account PIN</label>
+        <input
+          id="realLoginPinInput"
+          type="password"
+          inputmode="numeric"
+          placeholder="Enter PIN (default: 1234)"
+          class="w-full bg-cardInner border border-gray-700 focus:border-amber-500 rounded-xl px-3.5 py-2.5 text-sm font-mono text-white outline-none"
+        />
+      </div>
+
+      <button
+        id="realLoginSubmitBtn"
+        type="button"
+        class="w-full bg-amber-500 hover:bg-amber-400 active:scale-[0.99] text-gray-950 font-bold text-sm py-3 rounded-xl transition">
+        Login to Real Account
+      </button>
+
+      <div id="realLoginError" class="text-xs text-rose-400 hidden"></div>
+    </div>
+  </div>
+
   <!-- Top Header -->
   <header class="sticky top-0 z-30 bg-bgMain/95 backdrop-blur border-b border-gray-800/80 px-4 py-3">
     <div class="max-w-md mx-auto flex items-center justify-between gap-2">
@@ -50,27 +83,35 @@
         <div class="truncate">
           <div class="font-bold text-sm tracking-tight text-white truncate">HABESHA SCALPER BOT</div>
           <div class="text-[11px] text-gray-400 flex items-center gap-1.5">
-            <span class="w-1.5 h-1.5 rounded-full bg-amber-400 inline-block"></span>
-            <span class="text-amber-400 font-semibold">REAL USD • BEP20</span>
+            <span id="authDot" class="w-1.5 h-1.5 rounded-full bg-amber-400 inline-block"></span>
+            <span id="authStatusText" class="text-amber-400 font-semibold">REAL • LOCKED</span>
             <span>•</span>
-            <span class="font-medium text-gray-300">XAUUSD</span>
+            <span class="text-gray-300">BEP20</span>
           </div>
         </div>
       </div>
 
-      <button
-        id="headerDepositBtn"
-        type="button"
-        class="bg-amber-500 hover:bg-amber-400 active:scale-95 text-gray-950 font-semibold text-xs px-3 py-2 rounded-lg transition shrink-0">
-        + Deposit
-      </button>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button
+          id="headerAuthBtn"
+          type="button"
+          class="bg-gray-800 hover:bg-gray-700 text-gray-200 font-semibold text-[11px] px-2.5 py-2 rounded-lg border border-gray-700 transition">
+          Login
+        </button>
+        <button
+          id="headerDepositBtn"
+          type="button"
+          class="bg-amber-500 hover:bg-amber-400 active:scale-95 text-gray-950 font-semibold text-xs px-3 py-2 rounded-lg transition">
+          + Deposit
+        </button>
+      </div>
     </div>
   </header>
 
   <!-- Main Container -->
   <main class="max-w-md mx-auto px-4 pt-4 space-y-4">
 
-    <!-- Market Status Banner (Detects Weekend / Market Closed) -->
+    <!-- Market Status Banner -->
     <div id="marketStatusBanner" class="bg-rose-500/15 border border-rose-500/40 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
         <span id="marketDot" class="w-2 h-2 rounded-full bg-rose-400 shrink-0"></span>
@@ -86,7 +127,6 @@
 
     <!-- TERMINAL TAB -->
     <section id="view-terminal" class="space-y-4">
-      <!-- Real Balance & Stats -->
       <div class="bg-cardBg border border-gray-800/90 rounded-2xl p-4 shadow-lg">
         <div class="flex items-center justify-between mb-1">
           <span class="text-[11px] uppercase tracking-wider text-amber-400 font-semibold">Real Balance (USDT BEP20)</span>
@@ -118,7 +158,7 @@
         </div>
       </div>
 
-      <!-- Gold (XAUUSD) Chart Card -->
+      <!-- Gold Chart Card -->
       <div class="bg-cardBg border border-gray-800/90 rounded-2xl p-4 space-y-2.5">
         <div class="flex items-center justify-between">
           <div>
@@ -210,13 +250,13 @@
         </div>
         <div id="executionLog" class="space-y-2 max-h-72 overflow-y-auto pr-0.5">
           <div class="text-center text-xs text-gray-400 py-8 bg-cardInner rounded-xl border border-gray-800/60 px-3">
-            Deposit at least <span class="text-amber-400 font-semibold">$10.00</span> (USDT BEP20) and start with <span class="text-emerald-400 font-semibold">1%–2% risk cap</span> and <span class="text-amber-400 font-semibold">12% loss guard</span>.
+            Login to Real Account, deposit at least <span class="text-amber-400 font-semibold">$10.00</span> (USDT BEP20) with screenshot proof, then start.
           </div>
         </div>
       </div>
     </section>
 
-    <!-- WALLET TAB (REAL USDT BEP20) -->
+    <!-- WALLET TAB (REAL USDT BEP20 + SCREENSHOT PROOF) -->
     <section id="view-wallet" class="hidden space-y-4">
       <div class="bg-cardBg border border-gray-800/90 rounded-2xl p-4">
         <div class="flex items-center justify-between">
@@ -243,8 +283,8 @@
           </button>
         </div>
 
-        <!-- BOT BEP20 DEPOSIT ADDRESS -->
-        <div id="depositAddressSection" class="bg-cardInner border border-amber-500/40 rounded-xl p-3 space-y-2">
+        <!-- DEPOSIT SECTION: BEP20 ADDRESS + SCREENSHOT PROOF -->
+        <div id="depositAddressSection" class="bg-cardInner border border-amber-500/40 rounded-xl p-3 space-y-3">
           <div class="flex items-center justify-between">
             <span class="text-[11px] font-bold text-amber-400">Bot USDT Deposit Address (BEP20)</span>
             <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-300">BEP20</span>
@@ -258,12 +298,23 @@
               Copy
             </button>
           </div>
-          <p class="text-[11px] text-gray-400 leading-relaxed">
-            Send <span class="text-amber-400 font-semibold">USDT (BEP20)</span> (min <span class="text-white font-semibold">$10.00</span>) to this address, enter the USD amount below, and tap <span class="text-emerald-400 font-semibold">Confirm Deposit</span>.
-          </p>
+
+          <!-- Screenshot Receipt Upload -->
+          <div class="space-y-1.5 pt-1 border-t border-gray-800/80">
+            <label class="block text-xs font-semibold text-emerald-400">Attach Payment Screenshot (Proof)</label>
+            <input
+              id="depositScreenshotInput"
+              type="file"
+              accept="image/*"
+              class="w-full text-xs text-gray-300 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-amber-500 file:text-gray-950 hover:file:bg-amber-400 bg-bgMain border border-gray-800 rounded-xl p-1.5"
+            />
+            <div id="screenshotPreviewWrap" class="hidden mt-2">
+              <img id="screenshotPreviewImg" alt="Deposit Screenshot Preview" class="w-full max-h-40 object-contain rounded-xl border border-gray-700 bg-bgMain p-1" />
+            </div>
+          </div>
         </div>
 
-        <!-- WITHDRAW BEP20 ADDRESS INPUT -->
+        <!-- WITHDRAW SECTION: BEP20 ADDRESS INPUT -->
         <div id="withdrawAddressSection" class="hidden space-y-1.5">
           <label class="block text-xs font-semibold text-amber-400">Recipient USDT (BEP20) Wallet Address</label>
           <input
@@ -320,19 +371,48 @@
         </div>
         <div id="walletHistoryList" class="space-y-2 max-h-64 overflow-y-auto">
           <div class="text-center text-xs text-gray-400 py-6 bg-cardInner rounded-xl border border-gray-800/60">
-            No wallet transactions yet.
+            No real wallet transactions yet.
           </div>
         </div>
       </div>
     </section>
 
-    <!-- RISK MANAGEMENT TAB -->
+    <!-- SECURITY & RISK TAB -->
     <section id="view-strategy" class="hidden space-y-4">
-      <div class="bg-cardBg border border-gray-800/90 rounded-2xl p-4 space-y-2.5 text-xs">
-        <h2 class="text-sm font-bold text-white">Risk Management Framework ($10+ Real)</h2>
-        <p class="text-gray-400 leading-relaxed">
-          Designed to protect small real balances from rapid wipeout by enforcing a strict per-trade loss cap, a 12% peak-to-trough drawdown stop, and weekend/closed-market awareness.
+      <div class="bg-cardBg border border-gray-800/90 rounded-2xl p-4 space-y-3">
+        <h2 class="text-sm font-bold text-white">Real Account Security & PIN</h2>
+        <p class="text-xs text-gray-400 leading-relaxed">
+          Set or change your Real Account PIN so only you can access Real actions.
         </p>
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">Set New Real Account PIN</label>
+          <input
+            id="setPinInput"
+            type="password"
+            inputmode="numeric"
+            placeholder="e.g. 1234"
+            class="w-full bg-cardInner border border-gray-700 focus:border-amber-500 rounded-xl px-3 py-2 text-xs font-mono text-white outline-none"
+          />
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            id="savePinBtn"
+            type="button"
+            class="flex-1 bg-amber-500 hover:bg-amber-400 text-gray-950 font-bold text-xs py-2.5 rounded-xl transition">
+            Save Real PIN
+          </button>
+          <button
+            id="lockRealBtn"
+            type="button"
+            class="bg-gray-800 hover:bg-gray-700 text-gray-200 font-semibold text-xs py-2.5 px-3.5 rounded-xl border border-gray-700 transition">
+            Lock Now
+          </button>
+        </div>
+        <div id="pinFeedback" class="text-xs text-emerald-400 hidden"></div>
+      </div>
+
+      <div class="bg-cardBg border border-gray-800/90 rounded-2xl p-4 space-y-2.5 text-xs">
+        <h2 class="text-sm font-bold text-white">Risk Management Rules ($10+ Real)</h2>
         <div class="flex justify-between py-2 border-b border-gray-800/70">
           <span class="text-gray-400">Max Loss Per Scalp</span>
           <span class="font-mono text-emerald-400 font-semibold">1% – 2% Capped</span>
@@ -341,13 +421,9 @@
           <span class="text-gray-400">Drawdown Circuit Breaker</span>
           <span class="font-mono text-amber-400 font-semibold">Auto-Stop at -12%</span>
         </div>
-        <div class="flex justify-between py-2 border-b border-gray-800/70">
+        <div class="flex justify-between py-2">
           <span class="text-gray-400">Minimum Deposit / Withdraw</span>
           <span class="font-mono text-gray-200 font-semibold">$10.00 USDT (BEP20)</span>
-        </div>
-        <div class="flex justify-between py-2">
-          <span class="text-gray-400">Market Hours Rule</span>
-          <span class="font-mono text-rose-300 font-semibold">Closed Sat–Sun (GMT/EAT)</span>
         </div>
       </div>
     </section>
@@ -364,19 +440,21 @@
         Wallet
       </button>
       <button id="nav-strategy" type="button" data-tab="strategy" class="nav-tab py-3 text-xs font-semibold text-gray-400 hover:text-gray-200 border-t-2 border-transparent">
-        Risk Rules
+        Security & Risk
       </button>
     </div>
   </nav>
 
   <script>
     (function () {
-      const STORAGE_KEY = 'habesha_scalper_real_v8';
+      const STORAGE_KEY = 'habesha_scalper_real_auth_v9';
       const MIN_TX_AMOUNT = 10.00;
       const BOT_BEP20_ADDRESS = '0x71C9A82F4E10B93C6D5821A094F7E2B1830C9A42';
       const GOLD_SERIES = [3630.82, 3655.40, 3679.93, 3704.75, 3660.07, 3732.56, 3764.20, 3790.43, 3796.70, 3794.83];
 
       let state = {
+        realPin: '1234',
+        isLoggedIn: false,
         balance: 10.00,
         baseCapital: 10.00,
         peakBalance: 10.00,
@@ -392,11 +470,14 @@
         walletLogs: []
       };
 
+      let pendingScreenshotName = '';
+      let pendingScreenshotDataUrl = '';
+      let pendingActionAfterLogin = null;
       let botInterval = null;
 
       function isGoldMarketOpen() {
         const now = new Date();
-        const day = now.getUTCDay(); // 0 = Sun, 6 = Sat
+        const day = now.getUTCDay();
         if (day === 6) return false;
         if (day === 0 && now.getUTCHours() < 22) return false;
         if (day === 5 && now.getUTCHours() >= 22) return false;
@@ -486,7 +567,13 @@
 
       function saveState() {
         try {
-          const toSave = Object.assign({}, state, { botRunning: false });
+          const compactLogs = (state.walletLogs || []).slice(0, 12).map(function (tx) {
+            return Object.assign({}, tx, { screenshot: '' });
+          });
+          const toSave = Object.assign({}, state, {
+            botRunning: false,
+            walletLogs: compactLogs
+          });
           localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
         } catch (err) {}
       }
@@ -503,6 +590,9 @@
         const addrEl = document.getElementById('botBep20Address');
         if (addrEl) addrEl.textContent = BOT_BEP20_ADDRESS;
 
+        const pinSetInput = document.getElementById('setPinInput');
+        if (pinSetInput) pinSetInput.value = state.realPin || '1234';
+
         const capInput = document.getElementById('capitalInput');
         if (capInput) capInput.value = state.baseCapital || 10;
 
@@ -510,6 +600,53 @@
         renderGoldChart(GOLD_SERIES);
         setWalletMode(state.walletMode || 'deposit');
         renderAll();
+      }
+
+      function openRealLogin(afterFn) {
+        pendingActionAfterLogin = typeof afterFn === 'function' ? afterFn : null;
+        const modal = document.getElementById('realLoginModal');
+        const errEl = document.getElementById('realLoginError');
+        const inp = document.getElementById('realLoginPinInput');
+        if (errEl) errEl.classList.add('hidden');
+        if (inp) inp.value = '';
+        if (modal) modal.classList.remove('hidden');
+        if (inp) setTimeout(function () { inp.focus(); }, 60);
+      }
+
+      function closeRealLogin() {
+        const modal = document.getElementById('realLoginModal');
+        if (modal) modal.classList.add('hidden');
+        pendingActionAfterLogin = null;
+      }
+
+      function requireRealLogin(fn) {
+        if (state.isLoggedIn) {
+          fn();
+          return;
+        }
+        openRealLogin(fn);
+      }
+
+      function updateAuthUI() {
+        const dot = document.getElementById('authDot');
+        const txt = document.getElementById('authStatusText');
+        const btn = document.getElementById('headerAuthBtn');
+
+        if (state.isLoggedIn) {
+          if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block';
+          if (txt) {
+            txt.textContent = 'REAL • LOGGED IN';
+            txt.className = 'text-emerald-400 font-semibold';
+          }
+          if (btn) btn.textContent = 'Lock';
+        } else {
+          if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400 inline-block';
+          if (txt) {
+            txt.textContent = 'REAL • LOCKED';
+            txt.className = 'text-amber-400 font-semibold';
+          }
+          if (btn) btn.textContent = 'Login';
+        }
       }
 
       function switchTab(tab) {
@@ -575,60 +712,75 @@
       }
 
       function processWalletTransaction() {
-        const amtInput = document.getElementById('walletAmountInput');
-        const noteInput = document.getElementById('walletNoteInput');
-        const witAddrInput = document.getElementById('withdrawAddressInput');
+        requireRealLogin(function () {
+          const amtInput = document.getElementById('walletAmountInput');
+          const noteInput = document.getElementById('walletNoteInput');
+          const witAddrInput = document.getElementById('withdrawAddressInput');
+          const fileInput = document.getElementById('depositScreenshotInput');
+          const previewWrap = document.getElementById('screenshotPreviewWrap');
 
-        const amountRaw = parseFloat(amtInput ? amtInput.value : '');
-        const note = noteInput ? noteInput.value.trim() : '';
-        const witAddr = witAddrInput ? witAddrInput.value.trim() : '';
+          const amountRaw = parseFloat(amtInput ? amtInput.value : '');
+          const note = noteInput ? noteInput.value.trim() : '';
+          const witAddr = witAddrInput ? witAddrInput.value.trim() : '';
 
-        if (isNaN(amountRaw) || amountRaw < MIN_TX_AMOUNT) {
-          showWalletFeedback('Minimum real transaction is $10.00. Enter $10 or more.', true);
-          return;
-        }
-
-        const amount = Math.round(amountRaw * 100) / 100;
-        const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-
-        if (state.walletMode === 'withdraw') {
-          if (!witAddr || witAddr.length < 10) {
-            showWalletFeedback('Please enter a valid USDT (BEP20) wallet address.', true);
+          if (isNaN(amountRaw) || amountRaw < MIN_TX_AMOUNT) {
+            showWalletFeedback('Minimum real amount is $10.00. Enter $10 or more.', true);
             return;
           }
-          if (amount > state.balance) {
-            showWalletFeedback('Insufficient real balance. Available: ' + formatMoney(state.balance), true);
-            return;
-          }
-          state.balance = Math.round((state.balance - amount) * 100) / 100;
-          state.totalWithdrawn = Math.round((state.totalWithdrawn + amount) * 100) / 100;
-          state.peakBalance = Math.max(state.balance, state.peakBalance - amount);
-          state.walletLogs.unshift({
-            type: 'WITHDRAW (BEP20)',
-            amount: amount,
-            note: 'To ' + witAddr.slice(0, 8) + '...' + witAddr.slice(-4) + (note ? ' • ' + note : ''),
-            time: timeStr
-          });
-          showWalletFeedback('Withdrew ' + formatMoney(amount) + ' to BEP20 address.');
-        } else {
-          state.balance = Math.round((state.balance + amount) * 100) / 100;
-          state.totalDeposited = Math.round((state.totalDeposited + amount) * 100) / 100;
-          state.peakBalance = Math.max(state.peakBalance, state.balance);
-          state.guardMessage = '';
-          state.walletLogs.unshift({
-            type: 'DEPOSIT (BEP20)',
-            amount: amount,
-            note: note || 'Real BEP20 Deposit',
-            time: timeStr
-          });
-          showWalletFeedback('Deposited ' + formatMoney(amount) + ' (Real USDT BEP20).');
-        }
 
-        if (amtInput) amtInput.value = '';
-        if (noteInput) noteInput.value = '';
-        if (witAddrInput) witAddrInput.value = '';
-        saveState();
-        renderAll();
+          const amount = Math.round(amountRaw * 100) / 100;
+          const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+          if (state.walletMode === 'withdraw') {
+            if (!witAddr || witAddr.length < 10) {
+              showWalletFeedback('Please enter a valid USDT (BEP20) wallet address.', true);
+              return;
+            }
+            if (amount > state.balance) {
+              showWalletFeedback('Insufficient real balance. Available: ' + formatMoney(state.balance), true);
+              return;
+            }
+            state.balance = Math.round((state.balance - amount) * 100) / 100;
+            state.totalWithdrawn = Math.round((state.totalWithdrawn + amount) * 100) / 100;
+            state.peakBalance = Math.max(state.balance, state.peakBalance - amount);
+            state.walletLogs.unshift({
+              type: 'WITHDRAW (BEP20)',
+              amount: amount,
+              note: 'To ' + witAddr.slice(0, 8) + '...' + witAddr.slice(-4) + (note ? ' • ' + note : ''),
+              proofName: '',
+              screenshot: '',
+              time: timeStr
+            });
+            showWalletFeedback('Withdrew ' + formatMoney(amount) + ' to BEP20 address.');
+          } else {
+            state.balance = Math.round((state.balance + amount) * 100) / 100;
+            state.totalDeposited = Math.round((state.totalDeposited + amount) * 100) / 100;
+            state.peakBalance = Math.max(state.peakBalance, state.balance);
+            state.guardMessage = '';
+            state.walletLogs.unshift({
+              type: 'DEPOSIT (BEP20)',
+              amount: amount,
+              note: (pendingScreenshotName ? 'Screenshot: ' + pendingScreenshotName + (note ? ' • ' : '') : '') + (note || 'Real BEP20 Deposit'),
+              proofName: pendingScreenshotName,
+              screenshot: pendingScreenshotDataUrl,
+              time: timeStr
+            });
+            showWalletFeedback(
+              'Deposited ' + formatMoney(amount) + (pendingScreenshotName ? ' with screenshot (' + pendingScreenshotName + ').' : '.')
+            );
+          }
+
+          if (amtInput) amtInput.value = '';
+          if (noteInput) noteInput.value = '';
+          if (witAddrInput) witAddrInput.value = '';
+          if (fileInput) fileInput.value = '';
+          if (previewWrap) previewWrap.classList.add('hidden');
+          pendingScreenshotName = '';
+          pendingScreenshotDataUrl = '';
+
+          saveState();
+          renderAll();
+        });
       }
 
       function updateBotButtonUI() {
@@ -699,7 +851,6 @@
           const winMult = 0.85 + Math.random() * 0.45;
           pnl = Math.round(riskAmount * winMult * 100) / 100;
         } else {
-          // Strict loss cap: never exceeds 2% of balance
           const cappedLoss = Math.min(riskAmount, state.balance * 0.02);
           pnl = -Math.round(cappedLoss * (0.40 + Math.random() * 0.35) * 100) / 100;
         }
@@ -737,55 +888,59 @@
       }
 
       function startBot() {
-        if (state.botRunning) return;
-        const allowClosed = !!(document.getElementById('allowClosedTradeCheckbox') || {}).checked;
-        if (!isGoldMarketOpen() && !allowClosed) {
-          state.guardMessage = 'Gold market is CLOSED today (weekend). Check the testing box below if you want to test while closed.';
-          renderAll();
-          return;
-        }
+        requireRealLogin(function () {
+          if (state.botRunning) return;
+          const allowClosed = !!(document.getElementById('allowClosedTradeCheckbox') || {}).checked;
+          if (!isGoldMarketOpen() && !allowClosed) {
+            state.guardMessage = 'Gold market is CLOSED today (weekend). Check the testing box below if you want to test while closed.';
+            renderAll();
+            return;
+          }
 
-        const capInput = document.getElementById('capitalInput');
-        const inputCap = parseFloat(capInput ? capInput.value : '');
-        if (!isNaN(inputCap) && inputCap >= MIN_TX_AMOUNT && state.tradeLogs.length === 0 && state.balance === state.baseCapital) {
-          state.baseCapital = inputCap;
-          state.balance = inputCap;
-          state.peakBalance = inputCap;
-        }
+          const capInput = document.getElementById('capitalInput');
+          const inputCap = parseFloat(capInput ? capInput.value : '');
+          if (!isNaN(inputCap) && inputCap >= MIN_TX_AMOUNT && state.tradeLogs.length === 0 && state.balance === state.baseCapital) {
+            state.baseCapital = inputCap;
+            state.balance = inputCap;
+            state.peakBalance = inputCap;
+          }
 
-        if (state.balance < MIN_TX_AMOUNT) {
-          state.guardMessage = 'Minimum real capital is $10.00. Deposit at least $10 in Wallet first.';
-          renderAll();
-          return;
-        }
+          if (state.balance < MIN_TX_AMOUNT) {
+            state.guardMessage = 'Minimum real capital is $10.00. Deposit at least $10 in Wallet first.';
+            renderAll();
+            return;
+          }
 
-        state.guardMessage = '';
-        state.peakBalance = Math.max(state.peakBalance, state.balance);
-        state.botRunning = true;
-        updateBotButtonUI();
+          state.guardMessage = '';
+          state.peakBalance = Math.max(state.peakBalance, state.balance);
+          state.botRunning = true;
+          updateBotButtonUI();
 
-        if (botInterval) clearInterval(botInterval);
-        botInterval = setInterval(runScalpTick, 2400);
+          if (botInterval) clearInterval(botInterval);
+          botInterval = setInterval(runScalpTick, 2400);
+        });
       }
 
       function resetDemo() {
-        stopBot();
-        const capInput = document.getElementById('capitalInput');
-        const cap = parseFloat(capInput ? capInput.value : '');
-        const startCap = !isNaN(cap) && cap >= MIN_TX_AMOUNT ? cap : 10.00;
-        state.balance = startCap;
-        state.baseCapital = startCap;
-        state.peakBalance = startCap;
-        state.totalDeposited = startCap;
-        state.totalWithdrawn = 0.00;
-        state.wins = 0;
-        state.losses = 0;
-        state.xauPrice = 3794.83;
-        state.guardMessage = '';
-        state.tradeLogs = [];
-        renderGoldChart(GOLD_SERIES);
-        saveState();
-        renderAll();
+        requireRealLogin(function () {
+          stopBot();
+          const capInput = document.getElementById('capitalInput');
+          const cap = parseFloat(capInput ? capInput.value : '');
+          const startCap = !isNaN(cap) && cap >= MIN_TX_AMOUNT ? cap : 10.00;
+          state.balance = startCap;
+          state.baseCapital = startCap;
+          state.peakBalance = startCap;
+          state.totalDeposited = startCap;
+          state.totalWithdrawn = 0.00;
+          state.wins = 0;
+          state.losses = 0;
+          state.xauPrice = 3794.83;
+          state.guardMessage = '';
+          state.tradeLogs = [];
+          renderGoldChart(GOLD_SERIES);
+          saveState();
+          renderAll();
+        });
       }
 
       function renderTradeLogs() {
@@ -794,7 +949,7 @@
         if (!state.tradeLogs.length) {
           container.innerHTML =
             '<div class="text-center text-xs text-gray-400 py-8 bg-cardInner rounded-xl border border-gray-800/60 px-3">' +
-            'Deposit at least <span class="text-amber-400 font-semibold">$10.00</span> (USDT BEP20) and start with <span class="text-emerald-400 font-semibold">1%–2% risk cap</span> and <span class="text-amber-400 font-semibold">12% loss guard</span>.' +
+            'Login to Real Account, deposit at least <span class="text-amber-400 font-semibold">$10.00</span> (USDT BEP20) with screenshot proof, then start.' +
             '</div>';
           return;
         }
@@ -831,13 +986,19 @@
           const isDep = tx.type.indexOf('DEPOSIT') === 0;
           const colorCls = isDep ? 'text-emerald-400' : 'text-amber-400';
           const sign = isDep ? '+' : '-';
+          const imgHtml = tx.screenshot
+            ? '<img src="' + tx.screenshot + '" alt="Proof" class="mt-2 w-full max-h-28 object-contain rounded-lg border border-gray-800 bg-bgMain" />'
+            : '';
           return (
-            '<div class="flex items-center justify-between bg-cardInner border border-gray-800/70 rounded-xl px-3 py-2.5">' +
-              '<div class="min-w-0 pr-2">' +
-                '<div class="text-xs font-mono font-bold ' + colorCls + '">' + tx.type + '</div>' +
-                '<div class="text-[11px] text-gray-400 truncate">' + tx.note + ' • ' + tx.time + '</div>' +
+            '<div class="bg-cardInner border border-gray-800/70 rounded-xl px-3 py-2.5">' +
+              '<div class="flex items-center justify-between">' +
+                '<div class="min-w-0 pr-2">' +
+                  '<div class="text-xs font-mono font-bold ' + colorCls + '">' + tx.type + '</div>' +
+                  '<div class="text-[11px] text-gray-400 truncate">' + tx.note + ' • ' + tx.time + '</div>' +
+                '</div>' +
+                '<div class="text-xs font-mono font-bold ' + colorCls + ' shrink-0">' + sign + formatMoney(tx.amount) + '</div>' +
               '</div>' +
-              '<div class="text-xs font-mono font-bold ' + colorCls + ' shrink-0">' + sign + formatMoney(tx.amount) + '</div>' +
+              imgHtml +
             '</div>'
           );
         }).join('');
@@ -884,6 +1045,7 @@
         if (wrEl) wrEl.textContent = winRate + '%';
         if (trEl) trEl.textContent = state.wins + 'W / ' + state.losses + 'L';
 
+        updateAuthUI();
         updateBotButtonUI();
         renderTradeLogs();
         renderWalletLogs();
@@ -895,6 +1057,40 @@
             switchTab(btn.getAttribute('data-tab'));
           });
         });
+
+        const hdrAuth = document.getElementById('headerAuthBtn');
+        if (hdrAuth) {
+          hdrAuth.addEventListener('click', function () {
+            if (state.isLoggedIn) {
+              stopBot();
+              state.isLoggedIn = false;
+              updateAuthUI();
+            } else {
+              openRealLogin(null);
+            }
+          });
+        }
+
+        const closeLogin = document.getElementById('closeLoginBtn');
+        if (closeLogin) closeLogin.addEventListener('click', closeRealLogin);
+
+        const loginSubmit = document.getElementById('realLoginSubmitBtn');
+        if (loginSubmit) {
+          loginSubmit.addEventListener('click', function () {
+            const entered = ((document.getElementById('realLoginPinInput') || {}).value || '').trim();
+            const errEl = document.getElementById('realLoginError');
+            if (entered && entered === (state.realPin || '1234')) {
+              state.isLoggedIn = true;
+              const nextFn = pendingActionAfterLogin;
+              closeRealLogin();
+              updateAuthUI();
+              if (nextFn) nextFn();
+            } else if (errEl) {
+              errEl.textContent = 'Incorrect PIN. Default PIN is 1234 (changeable in Security & Risk).';
+              errEl.classList.remove('hidden');
+            }
+          });
+        }
 
         const hdrDep = document.getElementById('headerDepositBtn');
         if (hdrDep) {
@@ -912,6 +1108,31 @@
             }
             copyBtn.textContent = 'Copied';
             setTimeout(function () { copyBtn.textContent = 'Copy'; }, 1500);
+          });
+        }
+
+        const fileInput = document.getElementById('depositScreenshotInput');
+        if (fileInput) {
+          fileInput.addEventListener('change', function () {
+            const file = fileInput.files && fileInput.files[0];
+            const wrap = document.getElementById('screenshotPreviewWrap');
+            const img = document.getElementById('screenshotPreviewImg');
+            if (!file) {
+              pendingScreenshotName = '';
+              pendingScreenshotDataUrl = '';
+              if (wrap) wrap.classList.add('hidden');
+              return;
+            }
+            pendingScreenshotName = file.name;
+            const reader = new FileReader();
+            reader.onload = function (ev) {
+              pendingScreenshotDataUrl = ev.target && ev.target.result ? String(ev.target.result) : '';
+              if (img && pendingScreenshotDataUrl) {
+                img.src = pendingScreenshotDataUrl;
+                if (wrap) wrap.classList.remove('hidden');
+              }
+            };
+            reader.readAsDataURL(file);
           });
         }
 
@@ -933,9 +1154,11 @@
         const clrBtn = document.getElementById('clearWalletBtn');
         if (clrBtn) {
           clrBtn.addEventListener('click', function () {
-            state.walletLogs = [];
-            saveState();
-            renderWalletLogs();
+            requireRealLogin(function () {
+              state.walletLogs = [];
+              saveState();
+              renderWalletLogs();
+            });
           });
         }
 
@@ -949,6 +1172,40 @@
 
         const rstBtn = document.getElementById('resetDemoBtn');
         if (rstBtn) rstBtn.addEventListener('click', resetDemo);
+
+        const savePinBtn = document.getElementById('savePinBtn');
+        if (savePinBtn) {
+          savePinBtn.addEventListener('click', function () {
+            const pinIn = document.getElementById('setPinInput');
+            const fb = document.getElementById('pinFeedback');
+            const val = pinIn ? pinIn.value.trim() : '';
+            if (val.length < 4) {
+              if (fb) {
+                fb.textContent = 'Enter at least 4 digits for Real Account PIN.';
+                fb.classList.remove('hidden');
+              }
+              return;
+            }
+            state.realPin = val;
+            state.isLoggedIn = true;
+            saveState();
+            updateAuthUI();
+            if (fb) {
+              fb.textContent = 'Real Account PIN updated successfully.';
+              fb.classList.remove('hidden');
+            }
+          });
+        }
+
+        const lockRealBtn = document.getElementById('lockRealBtn');
+        if (lockRealBtn) {
+          lockRealBtn.addEventListener('click', function () {
+            stopBot();
+            state.isLoggedIn = false;
+            updateAuthUI();
+            openRealLogin(null);
+          });
+        }
 
         loadState();
       });
