@@ -3,223 +3,466 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Habesha Scalper Bot — Supabase Auth & Balance</title>
+  <title>Habesha Scalper Bot</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #0b0f17;
-      color: #f1f5f9;
       margin: 0;
+      background: #0b0f17;
+      color: #f3f4f6;
       padding: 16px;
+      display: flex;
+      justify-content: center;
+    }
+    .container {
+      width: 100%;
+      max-width: 540px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
     }
     .card {
-      max-width: 480px;
-      margin: 0 auto 16px;
       background: #131a26;
-      border: 1px solid #233044;
-      border-radius: 12px;
-      padding: 16px;
+      border: 1px solid #243044;
+      border-radius: 14px;
+      padding: 18px;
     }
-    h2, h3 { margin-top: 0; }
-    input, select, button {
-      width: 100%;
-      box-sizing: border-box;
-      padding: 10px 12px;
-      margin-top: 8px;
-      border-radius: 8px;
-      border: 1px solid #2b3a52;
-      font-size: 15px;
-    }
-    input, select {
-      background: #0b0f17;
-      color: #f1f5f9;
-    }
-    button {
-      background: #10b981;
-      color: #06281e;
-      font-weight: 700;
-      border: none;
-      cursor: pointer;
-    }
-    button.secondary {
-      background: #1e293b;
-      color: #e2e8f0;
-      border: 1px solid #334155;
-    }
-    .row {
+    .row-between {
       display: flex;
+      justify-content: space-between;
+      align-items: center;
       gap: 8px;
     }
-    .row button {
-      margin-top: 0;
-    }
-    .balance-box {
-      background: #0b0f17;
-      border: 1px solid #233044;
-      border-radius: 8px;
-      padding: 12px;
-      margin: 12px 0;
-    }
     .badge {
-      display: inline-block;
-      padding: 3px 8px;
+      padding: 4px 10px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
-      background: #1d4ed8;
-      color: #eff6ff;
+      letter-spacing: 0.4px;
     }
-    .status {
+    .badge-user { background: #1d4ed8; color: #fff; }
+    .badge-owner { background: #15803d; color: #fff; }
+    .muted { color: #9ca3af; font-size: 13px; }
+    .balance-box {
+      background: #0d131d;
+      border: 1px solid #1f2937;
+      border-radius: 10px;
+      padding: 14px;
+      margin: 12px 0;
+      line-height: 1.7;
+    }
+    .active-bal { color: #22c55e; font-weight: 700; }
+    label { display: block; font-size: 13px; color: #cbd5e1; margin-top: 10px; margin-bottom: 5px; }
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid #2b3950;
+      background: #0c111a;
+      color: #fff;
+      font-size: 14px;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .btn-primary { background: #2563eb; color: #fff; }
+    .btn-secondary { background: #1f2937; color: #e5e7eb; }
+    .btn-approve { background: #16a34a; color: #fff; width: auto; padding: 8px 14px; margin-top: 0; }
+    .btn-reject { background: #dc2626; color: #fff; width: auto; padding: 8px 14px; margin-top: 0; }
+    .wallet-box {
+      background: #0c111a;
+      border: 1px dashed #3b82f6;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-family: monospace;
+      font-size: 12px;
+      word-break: break-all;
+      color: #93c5fd;
+      margin-top: 6px;
+    }
+    .req-item {
+      background: #0d131d;
+      border: 1px solid #233044;
+      border-radius: 10px;
+      padding: 12px;
       margin-top: 10px;
       font-size: 13px;
-      color: #fbbf24;
-      word-break: break-word;
     }
+    .status-pending { color: #facc15; font-weight: 700; }
+    .status-approved { color: #22c55e; font-weight: 700; }
+    .status-rejected { color: #f87171; font-weight: 700; }
+    .status-msg { margin-top: 10px; font-size: 13px; color: #fbbf24; white-space: pre-wrap; }
     .hidden { display: none; }
+    img.proof-thumb {
+      max-width: 100%;
+      max-height: 200px;
+      border-radius: 8px;
+      margin-top: 8px;
+      border: 1px solid #2b3950;
+    }
   </style>
 </head>
 <body>
+  <div class="container">
+    <!-- AUTH CARD -->
+    <div id="authCard" class="card">
+      <h2 style="margin:0 0 6px;">Habesha Scalper Bot</h2>
+      <div class="muted">ግባ ወይም አዲስ አካውንት ክፈት</div>
 
-  <!-- 1. Login / Sign Up Card -->
-  <div id="authCard" class="card">
-    <h2>Habesha Scalper Bot</h2>
-    <p style="color:#94a3b8; font-size:14px;">ወደ አካውንትህ ግባ ወይም አዲስ ተጠቃሚ ፍጠር</p>
+      <label>ኢሜይል (Email)</label>
+      <input id="emailInput" type="email" placeholder="example@gmail.com" />
 
-    <input id="emailInput" type="email" placeholder="Email አስገባ (e.g. trader@example.com)" />
-    <input id="passwordInput" type="password" placeholder="Password አስገባ (ቢያንስ 6 ፊደላት)" />
+      <label>የይለፍ ቃል (Password)</label>
+      <input id="passwordInput" type="password" placeholder="ቢያንስ 6 ፊደላት" />
 
-    <div class="row" style="margin-top:10px;">
-      <button id="loginBtn" type="button">Login</button>
-      <button id="signupBtn" type="button" class="secondary">Sign Up</button>
+      <button class="btn-primary" onclick="signIn()">ግባ (Login)</button>
+      <button class="btn-secondary" onclick="signUp()">አዲስ አካውንት ክፈት (Sign Up)</button>
+      <div id="authStatus" class="status-msg"></div>
     </div>
 
-    <div id="authStatus" class="status"></div>
+    <!-- DASHBOARD CARD -->
+    <div id="dashCard" class="card hidden">
+      <div class="row-between">
+        <div>
+          <h2 style="margin:0;">Bot Dashboard</h2>
+          <div id="userEmailText" class="muted"></div>
+        </div>
+        <span id="roleBadge" class="badge badge-user">USER</span>
+      </div>
+
+      <label>የአካውንት ሁኔታ (Account Mode)</label>
+      <select id="modeSelect" onchange="updateActiveBalanceView()">
+        <option value="demo">Demo Mode (Virtual Balance)</option>
+        <option value="real">Real Mode (Live Balance)</option>
+      </select>
+
+      <div class="balance-box">
+        <div>Demo Balance: <strong id="demoBalText">$0.00</strong></div>
+        <div>Real Balance: <strong id="realBalText">$0.00</strong></div>
+        <div>ንቁ ሚዛን (Active): <span id="activeBalText" class="active-bal">$0.00</span></div>
+      </div>
+
+      <button class="btn-secondary" onclick="loadProfile()">Refresh Balance</button>
+      <button class="btn-secondary" onclick="signOut()">Logout</button>
+      <div id="dashStatus" class="status-msg"></div>
+    </div>
+
+    <!-- DEPOSIT REQUEST CARD -->
+    <div id="depositCard" class="card hidden">
+      <h3 style="margin:0 0 6px;">USDT (BEP20) Deposit</h3>
+      <div class="muted">በBEP20 (BNB Smart Chain) ኔትወርክ USDT ልከህ የክፍያ ማረጋገጫ ፎቶ ላክ</div>
+
+      <label>የመቀበያ BEP20 Wallet Address</label>
+      <div class="wallet-box" id="bep20AddressText">0xa987560f651e2549d64d548a115bd27e9b652b50</div>
+      <button class="btn-secondary" onclick="copyWallet()">Address ቅዳ (Copy)</button>
+
+      <form id="depositForm" onsubmit="submitDeposit(event)">
+        <label>የገንዘብ መጠን (Amount in USD / USDT)</label>
+        <input id="depositAmount" type="number" step="0.01" min="1" placeholder="ለምሳሌ 10" required />
+
+        <label>Transaction Hash / TXID (አማራጭ)</label>
+        <input id="txHashInput" type="text" placeholder="0x..." />
+
+        <label>የክፍያ ማረጋገጫ ፎቶ (Proof Screenshot)</label>
+        <input id="proofFileInput" type="file" accept="image/*" required />
+
+        <button class="btn-primary" type="submit">የDeposit ጥያቄ ላክ</button>
+      </form>
+      <div id="depositStatus" class="status-msg"></div>
+
+      <h4 style="margin:18px 0 6px;">የእኔ Deposit ጥያቄዎች</h4>
+      <div id="myRequestsList" class="muted">በመጫን ላይ...</div>
+    </div>
+
+    <!-- OWNER APPROVAL PANEL -->
+    <div id="ownerCard" class="card hidden">
+      <div class="row-between">
+        <h3 style="margin:0;">Owner Approval Panel</h3>
+        <button class="btn-secondary" style="width:auto; padding:6px 12px; margin:0;" onclick="loadAllRequests()">Refresh</button>
+      </div>
+      <div class="muted">የተጠቃሚዎችን የBEP20 Deposit ጥያቄዎች አረጋግጥ</div>
+      <div id="ownerRequestsList" style="margin-top:8px;">በመጫን ላይ...</div>
+    </div>
   </div>
 
-  <!-- 2. Dashboard / Profile Card -->
-  <div id="appCard" class="card hidden">
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <h2 style="margin:0;">Bot Dashboard</h2>
-      <span id="roleBadge" class="badge">USER</span>
-    </div>
-    <p id="userEmailText" style="color:#94a3b8; font-size:13px; margin:6px 0 0;"></p>
-
-    <label for="modeSelect" style="display:block; margin-top:12px; font-size:13px; color:#cbd5e1;">
-      የአካውንት ሁነታ (Account Mode)
-    </label>
-    <select id="modeSelect">
-      <option value="demo">Demo Mode (Virtual Balance)</option>
-      <option value="real">Real Mode (USDT Balance)</option>
-    </select>
-
-    <div class="balance-box">
-      <div>Demo Balance: <strong id="demoBalText">$0.00</strong></div>
-      <div style="margin-top:6px;">Real Balance: <strong id="realBalText">$0.00</strong></div>
-      <div style="margin-top:6px;">ንቁ ሚዛን (Active): <strong id="activeBalText" style="color:#34d399;">$0.00</strong></div>
-    </div>
-
-    <button id="refreshBtn" type="button" class="secondary">Refresh Balance</button>
-    <button id="logoutBtn" type="button" class="secondary" style="margin-top:8px;">Logout</button>
-
-    <div id="appStatus" class="status"></div>
-  </div>
-
-  <script type="module">
-    import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-
+  <script>
     const SUPABASE_URL = "https://pqjwfaxwjrxcympzedrw.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_9faw4uxK4_aHN7fhlnzyjA_DTn7ber_";
+    const SUPABASE_ANON_KEY = "sb_publishable_9faw4uxK4_aHN7fhlnzyjA_DTn7ber_";
+    const BEP20_WALLET = "0xa987560f651e2549d64d548a115bd27e9b652b50";
 
-    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    const authCard = document.getElementById("authCard");
-    const appCard = document.getElementById("appCard");
-    const emailInput = document.getElementById("emailInput");
-    const passwordInput = document.getElementById("passwordInput");
-    const loginBtn = document.getElementById("loginBtn");
-    const signupBtn = document.getElementById("signupBtn");
-    const logoutBtn = document.getElementById("logoutBtn");
-    const refreshBtn = document.getElementById("refreshBtn");
-    const modeSelect = document.getElementById("modeSelect");
-    const userEmailText = document.getElementById("userEmailText");
-    const roleBadge = document.getElementById("roleBadge");
-    const demoBalText = document.getElementById("demoBalText");
-    const realBalText = document.getElementById("realBalText");
-    const activeBalText = document.getElementById("activeBalText");
-    const authStatus = document.getElementById("authStatus");
-    const appStatus = document.getElementById("appStatus");
-
+    let currentUser = null;
     let currentProfile = null;
 
-    function renderBalances() {
-      if (!currentProfile) return;
-      const demo = Number(currentProfile.demo_balance || 0).toFixed(2);
-      const real = Number(currentProfile.real_balance || 0).toFixed(2);
-      demoBalText.textContent = `$${demo}`;
-      realBalText.textContent = `$${real}`;
-      activeBalText.textContent = modeSelect.value === "real" ? `$${real}` : `$${demo}`;
-      roleBadge.textContent = currentProfile.is_owner ? "OWNER" : "TRADER";
+    document.getElementById("bep20AddressText").textContent = BEP20_WALLET;
+
+    function copyWallet() {
+      navigator.clipboard?.writeText(BEP20_WALLET);
+      setStatus("depositStatus", "BEP20 Wallet Address ተቀድቷል።");
     }
 
-    async function loadProfile(user) {
-      appStatus.textContent = "ፕሮፋይል በማምጣት ላይ...";
-      const { data, error } = await supabase
+    function setStatus(id, msg) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = msg || "";
+    }
+
+    async function signIn() {
+      setStatus("authStatus", "በመግባት ላይ...");
+      const email = document.getElementById("emailInput").value.trim();
+      const password = document.getElementById("passwordInput").value;
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) setStatus("authStatus", "መግባት አልተቻለም: " + error.message);
+      else setStatus("authStatus", "");
+    }
+
+    async function signUp() {
+      setStatus("authStatus", "አካውንት በመፍጠር ላይ...");
+      const email = document.getElementById("emailInput").value.trim();
+      const password = document.getElementById("passwordInput").value;
+      const { error } = await sb.auth.signUp({ email, password });
+      if (error) setStatus("authStatus", "ምዝገባ አልተሳካም: " + error.message);
+      else setStatus("authStatus", "አካውንት ተፈጥሯል። ኢሜይል ማረጋገጫ ካስፈለገ ያረጋግጡ ወይም ይግቡ።");
+    }
+
+    async function signOut() {
+      await sb.auth.signOut();
+    }
+
+    function updateActiveBalanceView() {
+      if (!currentProfile) return;
+      const mode = document.getElementById("modeSelect").value;
+      const demo = Number(currentProfile.demo_balance || 0);
+      const real = Number(currentProfile.real_balance || 0);
+      document.getElementById("demoBalText").textContent = `$${demo.toFixed(2)}`;
+      document.getElementById("realBalText").textContent = `$${real.toFixed(2)}`;
+      const active = mode === "real" ? real : demo;
+      document.getElementById("activeBalText").textContent = `$${active.toFixed(2)}`;
+    }
+
+    async function loadProfile() {
+      if (!currentUser) return;
+      setStatus("dashStatus", "ሚዛን በማምጣት ላይ...");
+
+      const { data, error } = await sb
         .from("profiles")
         .select("*")
-        .eq("id", user.id)
+        .eq("id", currentUser.id)
         .single();
 
       if (error) {
-        appStatus.textContent = "ፕሮፋይል ማምጣት አልተቻለም: " + error.message;
+        setStatus("dashStatus", "ፕሮፋይል ማምጣት አልተቻለም: " + error.message);
         return;
       }
 
       currentProfile = data;
-      userEmailText.textContent = user.email;
-      renderBalances();
-      appStatus.textContent = "ከSupabase ጋር ተገናኝቷል።";
+      document.getElementById("userEmailText").textContent = currentProfile.email || currentUser.email;
+
+      const badge = document.getElementById("roleBadge");
+      const ownerCard = document.getElementById("ownerCard");
+      if (currentProfile.is_owner) {
+        badge.textContent = "OWNER";
+        badge.className = "badge badge-owner";
+        ownerCard.classList.remove("hidden");
+        await loadAllRequests();
+      } else {
+        badge.textContent = "USER";
+        badge.className = "badge badge-user";
+        ownerCard.classList.add("hidden");
+      }
+
+      updateActiveBalanceView();
+      setStatus("dashStatus", "ከSupabase ጋር ተገናኝቷል።");
+      await loadMyRequests();
     }
 
-    loginBtn.addEventListener("click", async () => {
-      authStatus.textContent = "በመግባት ላይ...";
-      const { error } = await supabase.auth.signInWithPassword({
-        email: emailInput.value.trim(),
-        password: passwordInput.value
-      });
-      if (error) authStatus.textContent = "Login ስህተት: " + error.message;
-      else authStatus.textContent = "";
-    });
+    async function submitDeposit(e) {
+      e.preventDefault();
+      if (!currentUser) return;
 
-    signupBtn.addEventListener("click", async () => {
-      authStatus.textContent = "አካውንት በመፍጠር ላይ...";
-      const { error } = await supabase.auth.signUp({
-        email: emailInput.value.trim(),
-        password: passwordInput.value
-      });
-      if (error) authStatus.textContent = "Sign Up ስህተት: " + error.message;
-      else authStatus.textContent = "ተመዝግቧል! Email confirmation ካለ አረጋግጥና Login በል።";
-    });
+      const amount = parseFloat(document.getElementById("depositAmount").value);
+      const txHash = document.getElementById("txHashInput").value.trim();
+      const file = document.getElementById("proofFileInput").files[0];
 
-    logoutBtn.addEventListener("click", async () => {
-      await supabase.auth.signOut();
-    });
+      if (!amount || amount <= 0 || !file) {
+        setStatus("depositStatus", "እባክዎ ትክክለኛ መጠን እና ፎቶ ይምረጡ።");
+        return;
+      }
 
-    refreshBtn.addEventListener("click", async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (user) await loadProfile(user);
-    });
+      setStatus("depositStatus", "ፎቶ በመጫን ላይ...");
 
-    modeSelect.addEventListener("change", renderBalances);
+      const ext = file.name.split(".").pop() || "jpg";
+      const filePath = `${currentUser.id}/${Date.now()}.${ext}`;
 
-    supabase.auth.onAuthStateChange(async (_event, session) => {
-      if (session?.user) {
-        authCard.classList.add("hidden");
-        appCard.classList.remove("hidden");
-        await loadProfile(session.user);
+      const { error: uploadError } = await sb.storage
+        .from("deposit-proofs")
+        .upload(filePath, file, { upsert: false });
+
+      if (uploadError) {
+        setStatus("depositStatus", "ፎቶ መጫን አልተቻለም: " + uploadError.message);
+        return;
+      }
+
+      const { data: urlData } = sb.storage
+        .from("deposit-proofs")
+        .getPublicUrl(filePath);
+
+      const { error: insertError } = await sb
+        .from("deposit_requests")
+        .insert({
+          user_id: currentUser.id,
+          email: currentUser.email,
+          amount: amount,
+          network: "BEP20",
+          tx_hash: txHash || null,
+          proof_url: urlData.publicUrl,
+          status: "pending"
+        });
+
+      if (insertError) {
+        setStatus("depositStatus", "ጥያቄ መመዝገብ አልተቻለም: " + insertError.message);
+        return;
+      }
+
+      document.getElementById("depositForm").reset();
+      setStatus("depositStatus", "የDeposit ጥያቄዎ በስኬት ተልኳል! የOwner ማረጋገጫ በመጠባበቅ ላይ ነው።");
+      await loadMyRequests();
+      if (currentProfile?.is_owner) await loadAllRequests();
+    }
+
+    async function loadMyRequests() {
+      if (!currentUser) return;
+      const box = document.getElementById("myRequestsList");
+      const { data, error } = await sb
+        .from("deposit_requests")
+        .select("*")
+        .eq("user_id", currentUser.id)
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        box.textContent = "ማምጣት አልተቻለም: " + error.message;
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        box.textContent = "እስካሁን የላኩት Deposit ጥያቄ የለም።";
+        return;
+      }
+
+      box.innerHTML = data.map(r => `
+        <div class="req-item">
+          <div class="row-between">
+            <strong>$${Number(r.amount).toFixed(2)} (${r.network})</strong>
+            <span class="status-${r.status}">${r.status.toUpperCase()}</span>
+          </div>
+          <div class="muted">${new Date(r.created_at).toLocaleString()}</div>
+          ${r.tx_hash ? `<div class="muted">TXID: ${r.tx_hash}</div>` : ""}
+        </div>
+      `).join("");
+    }
+
+    async function loadAllRequests() {
+      const box = document.getElementById("ownerRequestsList");
+      const { data, error } = await sb
+        .from("deposit_requests")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        box.innerHTML = `<div class="status-msg">ማምጣት አልተቻለም: ${error.message}</div>`;
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        box.innerHTML = `<div class="muted">ምንም የDeposit ጥያቄ የለም።</div>`;
+        return;
+      }
+
+      box.innerHTML = data.map(r => `
+        <div class="req-item">
+          <div class="row-between">
+            <strong>${r.email || r.user_id}</strong>
+            <span class="status-${r.status}">${r.status.toUpperCase()}</span>
+          </div>
+          <div>መጠን: <strong>$${Number(r.amount).toFixed(2)}</strong> (${r.network})</div>
+          ${r.tx_hash ? `<div class="muted">TXID: ${r.tx_hash}</div>` : ""}
+          <img class="proof-thumb" src="${r.proof_url}" alt="Proof" />
+          ${r.status === "pending" ? `
+            <div class="row-between" style="margin-top:10px;">
+              <button class="btn-approve" onclick="reviewRequest('${r.id}', '${r.user_id}', ${Number(r.amount)}, 'approved')">Approve</button>
+              <button class="btn-reject" onclick="reviewRequest('${r.id}', '${r.user_id}', ${Number(r.amount)}, 'rejected')">Reject</button>
+            </div>
+          ` : ""}
+        </div>
+      `).join("");
+    }
+
+    async function reviewRequest(requestId, userId, amount, decision) {
+      setStatus("dashStatus", "በማዘመን ላይ...");
+
+      const { error: reqErr } = await sb
+        .from("deposit_requests")
+        .update({
+          status: decision,
+          reviewed_at: new Date().toISOString(),
+          reviewed_by: currentUser.id
+        })
+        .eq("id", requestId);
+
+      if (reqErr) {
+        setStatus("dashStatus", "ጥያቄ ማዘመን አልተቻለም: " + reqErr.message);
+        return;
+      }
+
+      if (decision === "approved") {
+        const { data: targetProf, error: getErr } = await sb
+          .from("profiles")
+          .select("real_balance")
+          .eq("id", userId)
+          .single();
+
+        if (getErr) {
+          setStatus("dashStatus", "የተጠቃሚ ሚዛን ማግኘት አልተቻለም: " + getErr.message);
+          return;
+        }
+
+        const newReal = Number(targetProf.real_balance || 0) + Number(amount);
+        const { error: updErr } = await sb
+          .from("profiles")
+          .update({ real_balance: newReal })
+          .eq("id", userId);
+
+        if (updErr) {
+          setStatus("dashStatus", "Real Balance መጨመር አልተቻለም: " + updErr.message);
+          return;
+        }
+      }
+
+      setStatus("dashStatus", `ጥያቄው ${decision.toUpperCase()} ሆኗል።`);
+      await loadProfile();
+    }
+
+    sb.auth.onAuthStateChange((_event, session) => {
+      currentUser = session?.user || null;
+      if (currentUser) {
+        document.getElementById("authCard").classList.add("hidden");
+        document.getElementById("dashCard").classList.remove("hidden");
+        document.getElementById("depositCard").classList.remove("hidden");
+        loadProfile();
       } else {
         currentProfile = null;
-        appCard.classList.add("hidden");
-        authCard.classList.remove("hidden");
+        document.getElementById("authCard").classList.remove("hidden");
+        document.getElementById("dashCard").classList.add("hidden");
+        document.getElementById("depositCard").classList.add("hidden");
+        document.getElementById("ownerCard").classList.add("hidden");
       }
     });
   </script>
