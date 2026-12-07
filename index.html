@@ -43,6 +43,8 @@
     }
     .badge-user { background: #1d4ed8; color: #fff; }
     .badge-owner { background: #15803d; color: #fff; }
+    .badge-ready { background: #0f766e; color: #fff; }
+    .badge-idle { background: #374151; color: #e5e7eb; }
     .muted { color: #9ca3af; font-size: 13px; }
     .balance-box {
       background: #0d131d;
@@ -140,7 +142,7 @@
       </div>
 
       <label>Account Mode</label>
-      <select id="modeSelect" onchange="updateActiveBalanceView()">
+      <select id="modeSelect" onchange="handleModeChange()">
         <option value="demo">Demo Mode (Virtual Balance)</option>
         <option value="real">Real Mode (Live Balance)</option>
       </select>
@@ -154,6 +156,29 @@
       <button class="btn-secondary" onclick="loadProfile()">Refresh Balance</button>
       <button class="btn-secondary" onclick="signOut()">Logout</button>
       <div id="dashStatus" class="status-msg"></div>
+    </div>
+
+    <!-- MT5 CONNECTION CARD -->
+    <div id="mt5Card" class="card hidden">
+      <div class="row-between">
+        <div>
+          <h3 style="margin:0 0 4px;">MT5 Connection Profile</h3>
+          <div class="muted" id="mt5ModeHint">Configure Demo MT5 account details (no password stored here)</div>
+        </div>
+        <span id="mt5StatusBadge" class="badge badge-idle">NOT SET</span>
+      </div>
+
+      <label>MT5 Login ID (<span id="mt5LoginModeLabel">Demo</span>)</label>
+      <input id="mt5LoginInput" type="text" placeholder="e.g. 12345678" />
+
+      <label>MT5 Broker Server (<span id="mt5ServerModeLabel">Demo</span>)</label>
+      <input id="mt5ServerInput" type="text" placeholder="e.g. BrokerName-Demo or BrokerName-Live" />
+
+      <label>Trading Symbol</label>
+      <input id="mt5SymbolInput" type="text" placeholder="XAUUSD" value="XAUUSD" />
+
+      <button class="btn-primary" onclick="saveMt5Config()">Save MT5 Settings</button>
+      <div id="mt5Status" class="status-msg"></div>
     </div>
 
     <!-- DEPOSIT REQUEST CARD -->
@@ -263,6 +288,11 @@
       await sb.auth.signOut();
     }
 
+    function handleModeChange() {
+      updateActiveBalanceView();
+      populateMt5Inputs();
+    }
+
     function updateActiveBalanceView() {
       if (!currentProfile) return;
       const mode = document.getElementById("modeSelect").value;
@@ -272,6 +302,69 @@
       document.getElementById("realBalText").textContent = `$${real.toFixed(2)}`;
       const active = mode === "real" ? real : demo;
       document.getElementById("activeBalText").textContent = `$${active.toFixed(2)}`;
+    }
+
+    function populateMt5Inputs() {
+      if (!currentProfile) return;
+      const mode = document.getElementById("modeSelect").value;
+      const isReal = mode === "real";
+
+      document.getElementById("mt5LoginModeLabel").textContent = isReal ? "Real" : "Demo";
+      document.getElementById("mt5ServerModeLabel").textContent = isReal ? "Real" : "Demo";
+      document.getElementById("mt5ModeHint").textContent = isReal
+        ? "Configure Real MT5 account details (no password stored here)"
+        : "Configure Demo MT5 account details (no password stored here)";
+
+      const loginVal = isReal ? (currentProfile.mt5_real_login || "") : (currentProfile.mt5_demo_login || "");
+      const serverVal = isReal ? (currentProfile.mt5_real_server || "") : (currentProfile.mt5_demo_server || "");
+      const symbolVal = currentProfile.mt5_symbol || "XAUUSD";
+
+      document.getElementById("mt5LoginInput").value = loginVal;
+      document.getElementById("mt5ServerInput").value = serverVal;
+      document.getElementById("mt5SymbolInput").value = symbolVal;
+
+      const badge = document.getElementById("mt5StatusBadge");
+      if (loginVal && serverVal) {
+        badge.textContent = isReal ? "REAL READY" : "DEMO READY";
+        badge.className = "badge badge-ready";
+      } else {
+        badge.textContent = "NOT SET";
+        badge.className = "badge badge-idle";
+      }
+    }
+
+    async function saveMt5Config() {
+      if (!currentUser) return;
+      const mode = document.getElementById("modeSelect").value;
+      const isReal = mode === "real";
+      const login = document.getElementById("mt5LoginInput").value.trim();
+      const server = document.getElementById("mt5ServerInput").value.trim();
+      const symbol = (document.getElementById("mt5SymbolInput").value.trim() || "XAUUSD").toUpperCase();
+
+      if (!login || !server) {
+        setStatus("mt5Status", "Please enter both MT5 Login ID and Broker Server.");
+        return;
+      }
+
+      setStatus("mt5Status", "Saving MT5 settings...");
+
+      const payload = isReal
+        ? { mt5_real_login: login, mt5_real_server: server, mt5_symbol: symbol }
+        : { mt5_demo_login: login, mt5_demo_server: server, mt5_symbol: symbol };
+
+      const { error } = await sb
+        .from("profiles")
+        .update(payload)
+        .eq("id", currentUser.id);
+
+      if (error) {
+        setStatus("mt5Status", "Failed to save MT5 settings: " + error.message);
+        return;
+      }
+
+      currentProfile = { ...currentProfile, ...payload };
+      populateMt5Inputs();
+      setStatus("mt5Status", `${isReal ? "Real" : "Demo"} MT5 profile saved (${symbol}).`);
     }
 
     async function loadProfile() {
@@ -306,6 +399,7 @@
       }
 
       updateActiveBalanceView();
+      populateMt5Inputs();
       setStatus("dashStatus", "Connected to Supabase.");
       await loadMyRequests();
       await loadMyWithdraws();
@@ -631,6 +725,7 @@
       if (currentUser) {
         document.getElementById("authCard").classList.add("hidden");
         document.getElementById("dashCard").classList.remove("hidden");
+        document.getElementById("mt5Card").classList.remove("hidden");
         document.getElementById("depositCard").classList.remove("hidden");
         document.getElementById("withdrawCard").classList.remove("hidden");
         loadProfile();
@@ -638,6 +733,7 @@
         currentProfile = null;
         document.getElementById("authCard").classList.remove("hidden");
         document.getElementById("dashCard").classList.add("hidden");
+        document.getElementById("mt5Card").classList.add("hidden");
         document.getElementById("depositCard").classList.add("hidden");
         document.getElementById("withdrawCard").classList.add("hidden");
         document.getElementById("ownerCard").classList.add("hidden");
