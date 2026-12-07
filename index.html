@@ -34,6 +34,11 @@
       align-items: center;
       gap: 8px;
     }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
     .badge {
       padding: 4px 10px;
       border-radius: 999px;
@@ -76,6 +81,8 @@
       margin-top: 10px;
     }
     .btn-primary { background: #2563eb; color: #fff; }
+    .btn-buy { background: #16a34a; color: #fff; }
+    .btn-sell { background: #dc2626; color: #fff; }
     .btn-withdraw { background: #d97706; color: #fff; }
     .btn-secondary { background: #1f2937; color: #e5e7eb; }
     .btn-approve { background: #16a34a; color: #fff; width: auto; padding: 8px 14px; margin-top: 0; }
@@ -100,8 +107,8 @@
       font-size: 13px;
     }
     .status-pending { color: #facc15; font-weight: 700; }
-    .status-approved { color: #22c55e; font-weight: 700; }
-    .status-rejected { color: #f87171; font-weight: 700; }
+    .status-approved, .status-executed { color: #22c55e; font-weight: 700; }
+    .status-rejected, .status-cancelled, .status-failed { color: #f87171; font-weight: 700; }
     .status-msg { margin-top: 10px; font-size: 13px; color: #fbbf24; white-space: pre-wrap; }
     .hidden { display: none; }
     img.proof-thumb {
@@ -169,16 +176,52 @@
       </div>
 
       <label>MT5 Login ID (<span id="mt5LoginModeLabel">Demo</span>)</label>
-      <input id="mt5LoginInput" type="text" placeholder="e.g. 12345678" />
+      <input id="mt5LoginInput" type="text" placeholder="e.g. 477964870" />
 
       <label>MT5 Broker Server (<span id="mt5ServerModeLabel">Demo</span>)</label>
-      <input id="mt5ServerInput" type="text" placeholder="e.g. BrokerName-Demo or BrokerName-Live" />
+      <input id="mt5ServerInput" type="text" placeholder="e.g. Exness-MT5Trial9" />
 
       <label>Trading Symbol</label>
       <input id="mt5SymbolInput" type="text" placeholder="XAUUSD" value="XAUUSD" />
 
       <button class="btn-primary" onclick="saveMt5Config()">Save MT5 Settings</button>
       <div id="mt5Status" class="status-msg"></div>
+    </div>
+
+    <!-- SCALPING RISK & SIGNAL QUEUE CARD -->
+    <div id="signalCard" class="card hidden">
+      <h3 style="margin:0 0 4px;">Scalping Risk & Signal Queue</h3>
+      <div class="muted">Configure risk parameters and queue BUY/SELL signals for your active MT5 profile</div>
+
+      <div class="grid-2">
+        <div>
+          <label>Default Lot Size</label>
+          <input id="lotInput" type="number" step="0.01" min="0.01" value="0.01" />
+        </div>
+        <div>
+          <label>Max Daily Loss ($)</label>
+          <input id="maxLossInput" type="number" step="0.5" min="1" value="5.00" />
+        </div>
+        <div>
+          <label>Stop Loss (Pips)</label>
+          <input id="slInput" type="number" step="1" min="5" value="30" />
+        </div>
+        <div>
+          <label>Take Profit (Pips)</label>
+          <input id="tpInput" type="number" step="1" min="5" value="60" />
+        </div>
+      </div>
+
+      <button class="btn-secondary" onclick="saveRiskRules()">Save Risk Rules</button>
+
+      <div class="grid-2" style="margin-top:6px;">
+        <button class="btn-buy" onclick="queueSignal('BUY')">Queue BUY Signal</button>
+        <button class="btn-sell" onclick="queueSignal('SELL')">Queue SELL Signal</button>
+      </div>
+      <div id="signalStatus" class="status-msg"></div>
+
+      <h4 style="margin:18px 0 6px;">Recent Trade Signals</h4>
+      <div id="mySignalsList" class="muted">Loading...</div>
     </div>
 
     <!-- DEPOSIT REQUEST CARD -->
@@ -323,6 +366,11 @@
       document.getElementById("mt5ServerInput").value = serverVal;
       document.getElementById("mt5SymbolInput").value = symbolVal;
 
+      document.getElementById("lotInput").value = currentProfile.default_lot ?? 0.01;
+      document.getElementById("maxLossInput").value = currentProfile.max_daily_loss ?? 5.00;
+      document.getElementById("slInput").value = currentProfile.default_sl_pips ?? 30;
+      document.getElementById("tpInput").value = currentProfile.default_tp_pips ?? 60;
+
       const badge = document.getElementById("mt5StatusBadge");
       if (loginVal && serverVal) {
         badge.textContent = isReal ? "REAL READY" : "DEMO READY";
@@ -367,6 +415,126 @@
       setStatus("mt5Status", `${isReal ? "Real" : "Demo"} MT5 profile saved (${symbol}).`);
     }
 
+    async function saveRiskRules() {
+      if (!currentUser) return;
+      const default_lot = parseFloat(document.getElementById("lotInput").value);
+      const max_daily_loss = parseFloat(document.getElementById("maxLossInput").value);
+      const default_sl_pips = parseFloat(document.getElementById("slInput").value);
+      const default_tp_pips = parseFloat(document.getElementById("tpInput").value);
+
+      if (default_lot <= 0 || max_daily_loss <= 0 || default_sl_pips <= 0 || default_tp_pips <= 0) {
+        setStatus("signalStatus", "Please enter positive values for all risk parameters.");
+        return;
+      }
+
+      setStatus("signalStatus", "Saving risk rules...");
+      const payload = { default_lot, max_daily_loss, default_sl_pips, default_tp_pips };
+
+      const { error } = await sb
+        .from("profiles")
+        .update(payload)
+        .eq("id", currentUser.id);
+
+      if (error) {
+        setStatus("signalStatus", "Failed to save risk rules: " + error.message);
+        return;
+      }
+
+      currentProfile = { ...currentProfile, ...payload };
+      setStatus("signalStatus", "Risk rules saved.");
+    }
+
+    async function queueSignal(side) {
+      if (!currentUser || !currentProfile) return;
+      const mode = document.getElementById("modeSelect").value;
+      const isReal = mode === "real";
+      const mt5_login = isReal ? currentProfile.mt5_real_login : currentProfile.mt5_demo_login;
+      const mt5_server = isReal ? currentProfile.mt5_real_server : currentProfile.mt5_demo_server;
+      const symbol = (document.getElementById("mt5SymbolInput").value.trim() || currentProfile.mt5_symbol || "XAUUSD").toUpperCase();
+      const lot_size = parseFloat(document.getElementById("lotInput").value) || 0.01;
+      const sl_pips = parseFloat(document.getElementById("slInput").value) || 30;
+      const tp_pips = parseFloat(document.getElementById("tpInput").value) || 60;
+
+      if (!mt5_login || !mt5_server) {
+        setStatus("signalStatus", `Please save your ${isReal ? "Real" : "Demo"} MT5 Login ID and Server first.`);
+        return;
+      }
+
+      setStatus("signalStatus", `Queueing ${side} signal on ${mode.toUpperCase()}...`);
+
+      const { error } = await sb
+        .from("trade_signals")
+        .insert({
+          user_id: currentUser.id,
+          account_mode: mode,
+          mt5_login,
+          mt5_server,
+          symbol,
+          side,
+          lot_size,
+          sl_pips,
+          tp_pips,
+          status: "pending"
+        });
+
+      if (error) {
+        setStatus("signalStatus", "Failed to queue signal: " + error.message);
+        return;
+      }
+
+      setStatus("signalStatus", `${side} signal queued for ${symbol} (${mode.toUpperCase()} - ${mt5_login}).`);
+      await loadMySignals();
+    }
+
+    async function cancelSignal(signalId) {
+      const { error } = await sb
+        .from("trade_signals")
+        .update({ status: "cancelled" })
+        .eq("id", signalId);
+
+      if (error) {
+        setStatus("signalStatus", "Failed to cancel signal: " + error.message);
+        return;
+      }
+      await loadMySignals();
+    }
+
+    async function loadMySignals() {
+      if (!currentUser) return;
+      const box = document.getElementById("mySignalsList");
+      const { data, error } = await sb
+        .from("trade_signals")
+        .select("*")
+        .eq("user_id", currentUser.id)
+        .order("created_at", { ascending: false })
+        .limit(10);
+
+      if (error) {
+        box.textContent = "Failed to load signals: " + error.message;
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        box.textContent = "No trade signals queued yet.";
+        return;
+      }
+
+      box.innerHTML = data.map(s => `
+        <div class="req-item">
+          <div class="row-between">
+            <strong>${s.side} ${s.symbol} (${s.lot_size} lot)</strong>
+            <span class="status-${s.status}">${s.status.toUpperCase()}</span>
+          </div>
+          <div class="muted">${s.account_mode.toUpperCase()} • ${s.mt5_login} (${s.mt5_server})</div>
+          <div class="muted">SL: ${s.sl_pips} pips | TP: ${s.tp_pips} pips</div>
+          <div class="row-between" style="margin-top:6px;">
+            <span class="muted">${new Date(s.created_at).toLocaleString()}</span>
+            ${s.status === "pending" ? `<button class="btn-reject" onclick="cancelSignal('${s.id}')">Cancel</button>` : ""}
+          </div>
+        </div>
+      `).join("");
+    }
+
     async function loadProfile() {
       if (!currentUser) return;
       setStatus("dashStatus", "Loading balance...");
@@ -401,6 +569,7 @@
       updateActiveBalanceView();
       populateMt5Inputs();
       setStatus("dashStatus", "Connected to Supabase.");
+      await loadMySignals();
       await loadMyRequests();
       await loadMyWithdraws();
     }
@@ -726,6 +895,7 @@
         document.getElementById("authCard").classList.add("hidden");
         document.getElementById("dashCard").classList.remove("hidden");
         document.getElementById("mt5Card").classList.remove("hidden");
+        document.getElementById("signalCard").classList.remove("hidden");
         document.getElementById("depositCard").classList.remove("hidden");
         document.getElementById("withdrawCard").classList.remove("hidden");
         loadProfile();
@@ -734,6 +904,7 @@
         document.getElementById("authCard").classList.remove("hidden");
         document.getElementById("dashCard").classList.add("hidden");
         document.getElementById("mt5Card").classList.add("hidden");
+        document.getElementById("signalCard").classList.add("hidden");
         document.getElementById("depositCard").classList.add("hidden");
         document.getElementById("withdrawCard").classList.add("hidden");
         document.getElementById("ownerCard").classList.add("hidden");
