@@ -1,1521 +1,227 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="am">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>HABESHA SCALPER BOT — XAUUSD Terminal</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
-          colors: {
-            bgMain: '#0B0E14',
-            cardBg: '#131822',
-            cardInner: '#0F131C',
-            goldAccent: '#F59E0B',
-          }
-        }
-      }
-    }
-  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Habesha Scalper Bot — Supabase Auth & Balance</title>
   <style>
     body {
-      background-color: #0B0E14;
-      color: #F3F4F6;
-      -webkit-tap-highlight-color: transparent;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0b0f17;
+      color: #f1f5f9;
+      margin: 0;
+      padding: 16px;
     }
-    .tabular-nums {
-      font-variant-numeric: tabular-nums;
+    .card {
+      max-width: 480px;
+      margin: 0 auto 16px;
+      background: #131a26;
+      border: 1px solid #233044;
+      border-radius: 12px;
+      padding: 16px;
     }
+    h2, h3 { margin-top: 0; }
+    input, select, button {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px 12px;
+      margin-top: 8px;
+      border-radius: 8px;
+      border: 1px solid #2b3a52;
+      font-size: 15px;
+    }
+    input, select {
+      background: #0b0f17;
+      color: #f1f5f9;
+    }
+    button {
+      background: #10b981;
+      color: #06281e;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+    }
+    .row {
+      display: flex;
+      gap: 8px;
+    }
+    .row button {
+      margin-top: 0;
+    }
+    .balance-box {
+      background: #0b0f17;
+      border: 1px solid #233044;
+      border-radius: 8px;
+      padding: 12px;
+      margin: 12px 0;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #1d4ed8;
+      color: #eff6ff;
+    }
+    .status {
+      margin-top: 10px;
+      font-size: 13px;
+      color: #fbbf24;
+      word-break: break-word;
+    }
+    .hidden { display: none; }
   </style>
 </head>
-<body class="min-h-screen bg-bgMain text-gray-100 pb-24">
+<body>
 
-  <!-- ACCOUNT LOGIN / CREATE MODAL -->
-  <div id="authModal" class="fixed inset-0 z-50 bg-bgMain/95 backdrop-blur flex items-center justify-center p-4 hidden">
-    <div class="w-full max-w-sm bg-cardBg border border-amber-500/40 rounded-2xl p-5 space-y-3.5 shadow-2xl">
-      <div class="flex items-center justify-between">
-        <div>
-          <div id="authModalTitle" class="text-xs uppercase tracking-wider text-amber-400 font-bold">ACCOUNT LOGIN</div>
-          <div id="authModalSub" class="text-[11px] text-gray-400 mt-0.5">Sign in with your Email and Password</div>
-        </div>
-        <button id="closeAuthModalBtn" type="button" class="text-xs text-gray-400 hover:text-white px-2 py-1">✕</button>
-      </div>
+  <!-- 1. Login / Sign Up Card -->
+  <div id="authCard" class="card">
+    <h2>Habesha Scalper Bot</h2>
+    <p style="color:#94a3b8; font-size:14px;">ወደ አካውንትህ ግባ ወይም አዲስ ተጠቃሚ ፍጠር</p>
 
-      <div id="createNameWrap" class="hidden">
-        <label class="block text-xs text-gray-400 mb-1">Full Name</label>
-        <input
-          id="authNameInput"
-          type="text"
-          placeholder="Enter your full name"
-          class="w-full bg-cardInner border border-gray-700 focus:border-amber-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none"
-        />
-      </div>
+    <input id="emailInput" type="email" placeholder="Email አስገባ (e.g. trader@example.com)" />
+    <input id="passwordInput" type="password" placeholder="Password አስገባ (ቢያንስ 6 ፊደላት)" />
 
-      <div>
-        <label class="block text-xs text-gray-400 mb-1">Email Address</label>
-        <input
-          id="authEmailInput"
-          type="email"
-          placeholder="trader@example.com"
-          class="w-full bg-cardInner border border-gray-700 focus:border-amber-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none"
-        />
-      </div>
-
-      <div>
-        <label class="block text-xs text-gray-400 mb-1">Password</label>
-        <input
-          id="authPasswordInput"
-          type="password"
-          placeholder="Enter password"
-          class="w-full bg-cardInner border border-gray-700 focus:border-amber-500 rounded-xl px-3.5 py-2.5 text-sm font-mono text-white outline-none"
-        />
-      </div>
-
-      <button
-        id="authModalSubmitBtn"
-        type="button"
-        class="w-full bg-amber-500 hover:bg-amber-400 active:scale-[0.99] text-gray-950 font-bold text-sm py-3 rounded-xl transition">
-        Login
-      </button>
-
-      <div class="text-center">
-        <button id="toggleAuthModeBtn" type="button" class="text-xs text-amber-400 hover:underline">
-          New here? Create Account (Name, Email, Password)
-        </button>
-      </div>
-
-      <div id="authModalError" class="text-xs text-rose-400 hidden"></div>
+    <div class="row" style="margin-top:10px;">
+      <button id="loginBtn" type="button">Login</button>
+      <button id="signupBtn" type="button" class="secondary">Sign Up</button>
     </div>
+
+    <div id="authStatus" class="status"></div>
   </div>
 
-  <!-- Top Header -->
-  <header class="sticky top-0 z-30 bg-bgMain/95 backdrop-blur border-b border-gray-800/80 px-4 py-3">
-    <div class="max-w-md mx-auto flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-lg bg-amber-500/15 border border-amber-500/40 flex items-center justify-center font-extrabold text-amber-400 text-sm shrink-0">
-          HS
-        </div>
-        <div class="truncate">
-          <div class="font-bold text-sm tracking-tight text-white truncate">HABESHA SCALPER BOT</div>
-          <div class="text-[11px] text-gray-400 flex items-center gap-1.5 truncate">
-            <span id="headerUserDot" class="w-1.5 h-1.5 rounded-full bg-amber-400 inline-block shrink-0"></span>
-            <span id="headerUserLabel" class="text-amber-400 font-semibold truncate">Guest</span>
-            <span>•</span>
-            <span id="headerModeTag" class="text-emerald-400 font-mono font-semibold">DEMO</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button
-          id="headerLoginBtn"
-          type="button"
-          class="bg-gray-800 hover:bg-gray-700 text-gray-200 font-semibold text-xs px-2.5 py-2 rounded-lg border border-gray-700 transition">
-          Login
-        </button>
-        <button
-          id="headerCreateBtn"
-          type="button"
-          class="bg-amber-500 hover:bg-amber-400 active:scale-95 text-gray-950 font-bold text-xs px-3 py-2 rounded-lg transition">
-          Create Account
-        </button>
-      </div>
+  <!-- 2. Dashboard / Profile Card -->
+  <div id="appCard" class="card hidden">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h2 style="margin:0;">Bot Dashboard</h2>
+      <span id="roleBadge" class="badge">USER</span>
     </div>
-  </header>
+    <p id="userEmailText" style="color:#94a3b8; font-size:13px; margin:6px 0 0;"></p>
 
-  <!-- Main Container -->
-  <main class="max-w-md mx-auto px-4 pt-3.5 space-y-4">
+    <label for="modeSelect" style="display:block; margin-top:12px; font-size:13px; color:#cbd5e1;">
+      የአካውንት ሁነታ (Account Mode)
+    </label>
+    <select id="modeSelect">
+      <option value="demo">Demo Mode (Virtual Balance)</option>
+      <option value="real">Real Mode (USDT Balance)</option>
+    </select>
 
-    <!-- Demo / Real Switcher Bar -->
-    <div class="bg-cardBg border border-gray-800/90 rounded-2xl p-1.5 grid grid-cols-2 gap-1.5">
-      <button
-        id="switchDemoBtn"
-        type="button"
-        class="py-2 rounded-xl text-xs font-bold bg-amber-500 text-gray-950 transition">
-        Demo Account
-      </button>
-      <button
-        id="switchRealBtn"
-        type="button"
-        class="py-2 rounded-xl text-xs font-semibold text-gray-300 hover:text-white transition">
-        Real Account
-      </button>
+    <div class="balance-box">
+      <div>Demo Balance: <strong id="demoBalText">$0.00</strong></div>
+      <div style="margin-top:6px;">Real Balance: <strong id="realBalText">$0.00</strong></div>
+      <div style="margin-top:6px;">ንቁ ሚዛን (Active): <strong id="activeBalText" style="color:#34d399;">$0.00</strong></div>
     </div>
 
-    <!-- HOME TAB -->
-    <section id="view-home" class="space-y-4">
-      <div class="bg-cardBg border border-gray-800/90 rounded-2xl p-5 text-center space-y-3 shadow-lg">
-        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-[11px] font-semibold text-amber-400">
-          <span>XAUUSD • Demo & Real • USDT (BEP20)</span>
-        </div>
-        <h1 class="text-2xl font-extrabold tracking-tight text-white leading-tight">
-          Trade Gold Smarter with <span class="text-amber-400">Demo & Real</span> Control
-        </h1>
-        <p class="text-xs text-gray-400 leading-relaxed">
-          Create an account with Name, Email, and Password, switch between Demo and Real modes, attach deposit screenshots for verification, and trade XAUUSD with strict risk rules.
-        </p>
+    <button id="refreshBtn" type="button" class="secondary">Refresh Balance</button>
+    <button id="logoutBtn" type="button" class="secondary" style="margin-top:8px;">Logout</button>
 
-        <div class="grid grid-cols-2 gap-2.5 pt-1 text-left">
-          <div class="bg-cardInner border border-gray-800/80 rounded-xl p-3">
-            <div class="text-[10px] uppercase text-gray-400">Target Win Rate</div>
-            <div class="text-lg font-extrabold font-mono text-emerald-400 mt-0.5">80.0%+</div>
-          </div>
-          <div class="bg-cardInner border border-gray-800/80 rounded-xl p-3">
-            <div class="text-[10px] uppercase text-gray-400">Drawdown Guard</div>
-            <div class="text-lg font-extrabold font-mono text-amber-400 mt-0.5">-12.0% Max</div>
-          </div>
-          <div class="bg-cardInner border border-gray-800/80 rounded-xl p-3">
-            <div class="text-[10px] uppercase text-gray-400">Risk Per Scalp</div>
-            <div class="text-lg font-extrabold font-mono text-white mt-0.5">1% – 5%</div>
-          </div>
-          <div class="bg-cardInner border border-gray-800/80 rounded-xl p-3">
-            <div class="text-[10px] uppercase text-gray-400">Min Real Entry</div>
-            <div class="text-lg font-extrabold font-mono text-amber-400 mt-0.5">$10.00</div>
-          </div>
-        </div>
+    <div id="appStatus" class="status"></div>
+  </div>
 
-        <div class="space-y-2 pt-2">
-          <button
-            id="homeStartTerminalBtn"
-            type="button"
-            class="w-full bg-amber-500 hover:bg-amber-400 active:scale-[0.99] text-gray-950 font-extrabold text-sm py-3 rounded-xl transition">
-            Open Scalper Terminal
-          </button>
-          <button
-            id="homeOpenWalletBtn"
-            type="button"
-            class="w-full bg-cardInner hover:bg-gray-800 text-gray-200 font-semibold text-xs py-2.5 rounded-xl border border-gray-700 transition">
-            Deposit & Upload Screenshot Proof
-          </button>
-        </div>
-      </div>
-    </section>
+  <script type="module">
+    import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-    <!-- TERMINAL TAB -->
-    <section id="view-terminal" class="hidden space-y-4">
-      <div class="bg-cardBg border border-gray-800/90 rounded-2xl p-4 shadow-lg">
-        <div class="flex items-center justify-between mb-1">
-          <span id="terminalAccountLabel" class="text-[11px] uppercase tracking-wider text-amber-400 font-semibold">DEMO BALANCE (USD)</span>
-          <span id="botStatusBadge" class="text-[11px] font-mono uppercase px-2 py-0.5 rounded bg-gray-800 text-gray-300 border border-gray-700">
-            BOT STOPPED
-          </span>
-        </div>
+    const SUPABASE_URL = "https://pqjwfaxwjrxcympzedrw.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_9faw4uxK4_aHN7fhlnzyjA_DTn7ber_";
 
-        <div class="flex items-baseline justify-between gap-2 my-1">
-          <div id="balanceDisplay" class="text-3xl font-extrabold font-mono tabular-nums text-white">$100.00</div>
-          <div id="pnlDisplay" class="text-xs font-mono font-semibold tabular-nums text-emerald-400">+$0.00 (+0.0%)</div>
-        </div>
+    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-        <div id="guardNotice" class="hidden mt-2 text-[11px] font-medium px-3 py-2 rounded-xl bg-amber-500/15 text-amber-300 border border-amber-500/30"></div>
+    const authCard = document.getElementById("authCard");
+    const appCard = document.getElementById("appCard");
+    const emailInput = document.getElementById("emailInput");
+    const passwordInput = document.getElementById("passwordInput");
+    const loginBtn = document.getElementById("loginBtn");
+    const signupBtn = document.getElementById("signupBtn");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const refreshBtn = document.getElementById("refreshBtn");
+    const modeSelect = document.getElementById("modeSelect");
+    const userEmailText = document.getElementById("userEmailText");
+    const roleBadge = document.getElementById("roleBadge");
+    const demoBalText = document.getElementById("demoBalText");
+    const realBalText = document.getElementById("realBalText");
+    const activeBalText = document.getElementById("activeBalText");
+    const authStatus = document.getElementById("authStatus");
+    const appStatus = document.getElementById("appStatus");
 
-        <div class="grid grid-cols-3 gap-2 mt-4 pt-3 border-t border-gray-800/80 text-center">
-          <div class="bg-cardInner rounded-xl p-2 border border-gray-800/60">
-            <div class="text-[10px] uppercase text-gray-400">XAUUSD Ref</div>
-            <div id="xauPriceDisplay" class="text-sm font-bold font-mono tabular-nums text-amber-400 mt-0.5">3794.59</div>
-          </div>
-          <div class="bg-cardInner rounded-xl p-2 border border-gray-800/60">
-            <div class="text-[10px] uppercase text-gray-400">Win Rate</div>
-            <div id="winRateDisplay" class="text-sm font-bold font-mono tabular-nums text-emerald-400 mt-0.5">0.0%</div>
-          </div>
-          <div class="bg-cardInner rounded-xl p-2 border border-gray-800/60">
-            <div class="text-[10px] uppercase text-gray-400">Trades</div>
-            <div id="tradesDisplay" class="text-sm font-bold font-mono tabular-nums text-gray-200 mt-0.5">0W / 0L</div>
-          </div>
-        </div>
-      </div>
+    let currentProfile = null;
 
-      <!-- TradingView Gold (XAUUSD) Live Candlestick Chart -->
-      <div class="bg-cardBg border border-gray-800/90 rounded-2xl p-3 space-y-2">
-        <div class="flex items-center justify-between px-1">
-          <div>
-            <h2 class="text-sm font-bold text-white">Gold Spot / U.S. Dollar (XAUUSD)</h2>
-            <p class="text-[10px] text-gray-400">TradingView Live Candlestick Chart</p>
-          </div>
-          <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-400">XAUUSD</span>
-        </div>
+    function renderBalances() {
+      if (!currentProfile) return;
+      const demo = Number(currentProfile.demo_balance || 0).toFixed(2);
+      const real = Number(currentProfile.real_balance || 0).toFixed(2);
+      demoBalText.textContent = `$${demo}`;
+      realBalText.textContent = `$${real}`;
+      activeBalText.textContent = modeSelect.value === "real" ? `$${real}` : `$${demo}`;
+      roleBadge.textContent = currentProfile.is_owner ? "OWNER" : "TRADER";
+    }
 
-        <div id="tv_xauusd_chart" class="w-full h-72 rounded-xl overflow-hidden border border-gray-800/80 bg-cardInner"></div>
-      </div>
+    async function loadProfile(user) {
+      appStatus.textContent = "ፕሮፋይል በማምጣት ላይ...";
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("id", user.id)
+        .single();
 
-      <!-- Scalper & Risk Controls -->
-      <div class="bg-cardBg border border-gray-800/90 rounded-2xl p-4 space-y-3.5">
-        <div class="flex items-center justify-between">
-          <h2 class="text-sm font-bold text-white">Scalper & Risk Controls</h2>
-          <span id="activeRiskBadge" class="text-[11px] font-mono text-emerald-400">2% Risk • 12% Guard</span>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-[11px] text-gray-400 mb-1">Capital ($ Min 10)</label>
-            <input
-              id="capitalInput"
-              type="number"
-              min="10"
-              step="1"
-              value="10"
-              class="w-full bg-cardInner border border-gray-700/80 focus:border-amber-500 rounded-xl px-3 py-2 text-sm font-mono text-white outline-none"
-            />
-          </div>
-          <div>
-            <label class="block text-[11px] text-gray-400 mb-1">Risk Cap Per Scalp</label>
-            <select
-              id="riskSelect"
-              class="w-full bg-cardInner border border-gray-700/80 focus:border-amber-500 rounded-xl px-2.5 py-2 text-sm font-mono text-white outline-none">
-              <option value="0.01">1% Ultra Safe</option>
-              <option value="0.02" selected>2% Small Loss Cap</option>
-              <option value="0.03">3% Conservative Growth</option>
-              <option value="0.05">5% Active Scalp</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="flex items-center gap-2.5 pt-1">
-          <button
-            id="toggleBotBtn"
-            type="button"
-            class="flex-1 bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-gray-950 font-bold text-sm py-3 px-4 rounded-xl transition flex items-center justify-center gap-2">
-            <span id="toggleBotIcon">▶</span>
-            <span id="toggleBotText">Start Scalper Bot</span>
-          </button>
-          <button
-            id="resetBotBtn"
-            type="button"
-            class="bg-gray-800 hover:bg-gray-700 active:scale-95 text-gray-200 font-semibold text-sm py-3 px-4 rounded-xl border border-gray-700 transition">
-            Reset
-          </button>
-        </div>
-      </div>
-
-      <!-- Execution Log -->
-      <div class="bg-cardBg border border-gray-800/90 rounded-2xl p-4">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="text-sm font-bold text-white">Live Scalp Execution Log</h2>
-          <span class="text-[11px] font-mono text-amber-400/90">XAUUSD • 5M</span>
-        </div>
-        <div id="executionLog" class="space-y-2 max-h-64 overflow-y-auto pr-0.5">
-          <div class="text-center text-xs text-gray-400 py-7 bg-cardInner rounded-xl border border-gray-800/60 px-3">
-            Press <span class="text-emerald-400 font-semibold">Start Scalper Bot</span> to run XAUUSD scalps.
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- WALLET TAB (DEPOSIT ADDRESS + SCREENSHOT + OWNER APPROVAL) -->
-    <section id="view-wallet" class="hidden space-y-4">
-      <div class="bg-cardBg border border-gray-800/90 rounded-2xl p-4">
-        <div class="flex items-center justify-between">
-          <span id="walletModeTitle" class="text-[11px] uppercase tracking-wider text-amber-400 font-semibold">DEMO WALLET (USD)</span>
-          <span class="text-[11px] font-mono text-gray-400">Min: $10.00</span>
-        </div>
-        <div id="walletBalanceDisplay" class="text-3xl font-extrabold font-mono tabular-nums text-white mt-1">$100.00</div>
-        <div id="walletNetFlowDisplay" class="text-xs font-mono text-gray-400 mt-1">Deposited: $100.00 • Withdrawn: $0.00</div>
-      </div>
-
-      <div class="bg-cardBg border border-gray-800/90 rounded-2xl p-4 space-y-4">
-        <div class="grid grid-cols-2 gap-2 bg-cardInner p-1 rounded-xl border border-gray-800">
-          <button
-            id="modeDepositBtn"
-            type="button"
-            class="py-2 rounded-lg text-xs font-bold bg-amber-500 text-gray-950 transition">
-            Deposit (+)
-          </button>
-          <button
-            id="modeWithdrawBtn"
-            type="button"
-            class="py-2 rounded-lg text-xs font-bold text-gray-300 hover:text-white transition">
-            Withdraw (-)
-          </button>
-        </div>
-
-        <!-- DEPOSIT SECTION -->
-        <div id="depositAddressSection" class="bg-cardInner border border-amber-500/40 rounded-xl p-3 space-y-3">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold text-amber-400">Deposit Address (USDT BEP20)</span>
-            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-300">BEP20</span>
-          </div>
-          <div class="flex items-center justify-between gap-2 bg-bgMain border border-gray-800 rounded-lg px-2.5 py-2">
-            <span id="botBep20Address" class="text-xs font-mono text-gray-100 break-all select-all">0x71C9A82F4E10B93C6D5821A094F7E2B1830C9A42</span>
-            <button
-              id="copyBep20Btn"
-              type="button"
-              class="bg-amber-500 hover:bg-amber-400 text-gray-950 font-bold text-[11px] px-2.5 py-1 rounded shrink-0">
-              Copy
-            </button>
-          </div>
-
-          <!-- Screenshot Receipt Upload -->
-          <div class="space-y-1.5 pt-1 border-t border-gray-800/80">
-            <label class="block text-xs font-semibold text-emerald-400">Payment Screenshot Proof</label>
-            <input
-              id="depositScreenshotInput"
-              type="file"
-              accept="image/*"
-              class="w-full text-xs text-gray-300 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-amber-500 file:text-gray-950 hover:file:bg-amber-400 bg-bgMain border border-gray-800 rounded-xl p-1.5"
-            />
-            <div id="screenshotPreviewWrap" class="hidden mt-2">
-              <img id="screenshotPreviewImg" alt="Screenshot Preview" class="w-full max-h-40 object-contain rounded-xl border border-gray-700 bg-bgMain p-1" />
-            </div>
-          </div>
-        </div>
-
-        <!-- WITHDRAW SECTION -->
-        <div id="withdrawAddressSection" class="hidden space-y-1.5">
-          <label class="block text-xs font-semibold text-amber-400">Recipient USDT (BEP20) Address</label>
-          <input
-            id="withdrawAddressInput"
-            type="text"
-            placeholder="Paste BEP20 address (0x...)"
-            class="w-full bg-cardInner border border-amber-500/40 focus:border-amber-500 rounded-xl px-3.5 py-2.5 text-xs font-mono text-white outline-none"
-          />
-        </div>
-
-        <div>
-          <label id="walletAmountLabel" class="block text-xs text-gray-400 mb-1.5">Amount (USD, Min $10)</label>
-          <input
-            id="walletAmountInput"
-            type="number"
-            min="10"
-            step="any"
-            placeholder="Minimum $10 (e.g. 10)"
-            class="w-full bg-cardInner border border-gray-700 focus:border-amber-500 rounded-xl px-3.5 py-2.5 text-sm font-mono text-white outline-none"
-          />
-        </div>
-
-        <div class="grid grid-cols-4 gap-2">
-          <button type="button" data-preset="10" class="preset-btn py-1.5 rounded-lg bg-cardInner hover:bg-gray-800 border border-gray-800 text-xs font-mono text-gray-200">$10</button>
-          <button type="button" data-preset="25" class="preset-btn py-1.5 rounded-lg bg-cardInner hover:bg-gray-800 border border-gray-800 text-xs font-mono text-gray-200">$25</button>
-          <button type="button" data-preset="50" class="preset-btn py-1.5 rounded-lg bg-cardInner hover:bg-gray-800 border border-gray-800 text-xs font-mono text-gray-200">$50</button>
-          <button type="button" data-preset="100" class="preset-btn py-1.5 rounded-lg bg-cardInner hover:bg-gray-800 border border-gray-800 text-xs font-mono text-gray-200">$100</button>
-        </div>
-
-        <div>
-          <label class="block text-xs text-gray-400 mb-1.5">TxID / Note (Optional)</label>
-          <input
-            id="walletNoteInput"
-            type="text"
-            placeholder="e.g. Binance BEP20 TxID"
-            class="w-full bg-cardInner border border-gray-700 focus:border-amber-500 rounded-xl px-3.5 py-2 text-xs text-white outline-none"
-          />
-        </div>
-
-        <button
-          id="walletSubmitBtn"
-          type="button"
-          class="w-full bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-gray-950 font-bold text-sm py-3 rounded-xl transition">
-          Submit Deposit Proof
-        </button>
-
-        <div id="walletFeedback" class="text-xs font-medium hidden rounded-xl px-3 py-2"></div>
-      </div>
-
-      <!-- Deposit & Withdraw History + Owner Verification -->
-      <div class="bg-cardBg border border-gray-800/90 rounded-2xl p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <div>
-            <h3 class="text-sm font-bold text-white">Deposit Screenshots & History</h3>
-            <p class="text-[10px] text-gray-400">Review submitted screenshots and approve deposits</p>
-          </div>
-          <button id="clearWalletBtn" type="button" class="text-[11px] text-gray-400 hover:text-red-400">Clear Log</button>
-        </div>
-        <div id="walletHistoryList" class="space-y-2 max-h-80 overflow-y-auto">
-          <div class="text-center text-xs text-gray-400 py-6 bg-cardInner rounded-xl border border-gray-800/60">
-            No transactions yet.
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SECURITY & OWNER TAB -->
-    <section id="view-security" class="hidden space-y-4">
-      <div class="bg-cardBg border border-gray-800/90 rounded-2xl p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="text-sm font-bold text-white">Owner / Admin Access Control</h2>
-          <span id="ownerStatusBadge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-400">OWNER LOCKED</span>
-        </div>
-        <p class="text-xs text-gray-400 leading-relaxed">
-          Set your private Owner Password. Only you can unlock Owner mode to approve deposit screenshots and edit the BEP20 deposit address.
-        </p>
-
-        <div id="ownerLockBox" class="space-y-2.5">
-          <label class="block text-xs text-gray-400">Enter Owner Password</label>
-          <input
-            id="ownerUnlockInput"
-            type="password"
-            placeholder="Enter owner password"
-            class="w-full bg-cardInner border border-gray-700 focus:border-amber-500 rounded-xl px-3 py-2 text-xs font-mono text-white outline-none"
-          />
-          <button
-            id="unlockOwnerBtn"
-            type="button"
-            class="w-full bg-amber-500 hover:bg-amber-400 text-gray-950 font-bold text-xs py-2.5 rounded-xl transition">
-            Unlock Owner Controls
-          </button>
-        </div>
-
-        <div id="ownerUnlockedBox" class="hidden space-y-3 pt-1">
-          <div>
-            <label class="block text-xs text-gray-400 mb-1">Change Owner Password</label>
-            <input
-              id="setOwnerPassInput"
-              type="text"
-              placeholder="Set your new private password"
-              class="w-full bg-cardInner border border-gray-700 focus:border-amber-500 rounded-xl px-3 py-2 text-xs font-mono text-white outline-none"
-            />
-          </div>
-          <div>
-            <label class="block text-xs text-gray-400 mb-1">Set Deposit Address (USDT BEP20)</label>
-            <input
-              id="setDepositAddrInput"
-              type="text"
-              placeholder="0x..."
-              class="w-full bg-cardInner border border-gray-700 focus:border-amber-500 rounded-xl px-3 py-2 text-xs font-mono text-white outline-none"
-            />
-          </div>
-          <div class="flex items-center gap-2">
-            <button
-              id="saveOwnerSettingsBtn"
-              type="button"
-              class="flex-1 bg-emerald-500 hover:bg-emerald-400 text-gray-950 font-bold text-xs py-2.5 rounded-xl transition">
-              Save Owner Settings
-            </button>
-            <button
-              id="lockOwnerBtn"
-              type="button"
-              class="bg-gray-800 hover:bg-gray-700 text-gray-200 font-semibold text-xs py-2.5 px-3.5 rounded-xl border border-gray-700 transition">
-              Lock
-            </button>
-          </div>
-        </div>
-
-        <div id="ownerFeedback" class="text-xs font-medium rounded-xl px-3 py-2 hidden"></div>
-      </div>
-
-      <div class="bg-cardBg border border-gray-800/90 rounded-2xl p-4 space-y-2.5 text-xs">
-        <h2 class="text-sm font-bold text-white">Risk Management Rules</h2>
-        <div class="flex justify-between py-2 border-b border-gray-800/70">
-          <span class="text-gray-400">Risk Options Per Scalp</span>
-          <span class="font-mono text-emerald-400 font-semibold">1% • 2% • 3% • 5%</span>
-        </div>
-        <div class="flex justify-between py-2 border-b border-gray-800/70">
-          <span class="text-gray-400">Drawdown Guard</span>
-          <span class="font-mono text-amber-400 font-semibold">Auto-Stop at -12%</span>
-        </div>
-        <div class="flex justify-between py-2">
-          <span class="text-gray-400">Minimum Deposit / Withdraw</span>
-          <span class="font-mono text-gray-200 font-semibold">$10.00 USDT (BEP20)</span>
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- Bottom Navigation -->
-  <nav class="fixed bottom-0 inset-x-0 z-30 bg-cardBg/95 backdrop-blur border-t border-gray-800">
-    <div class="max-w-md mx-auto grid grid-cols-4 text-center">
-      <button id="nav-home" type="button" data-tab="home" class="nav-tab py-3 text-[11px] font-bold text-amber-400 border-t-2 border-amber-400">
-        Home
-      </button>
-      <button id="nav-terminal" type="button" data-tab="terminal" class="nav-tab py-3 text-[11px] font-semibold text-gray-400 hover:text-gray-200 border-t-2 border-transparent">
-        Terminal
-      </button>
-      <button id="nav-wallet" type="button" data-tab="wallet" class="nav-tab py-3 text-[11px] font-semibold text-gray-400 hover:text-gray-200 border-t-2 border-transparent">
-        Wallet
-      </button>
-      <button id="nav-security" type="button" data-tab="security" class="nav-tab py-3 text-[11px] font-semibold text-gray-400 hover:text-gray-200 border-t-2 border-transparent">
-        Security
-      </button>
-    </div>
-  </nav>
-
-  <!-- TradingView Widget Script -->
-  <script src="https://s3.tradingview.com/tv.js"></script>
-  <script>
-    (function () {
-      const STORAGE_KEY = 'habesha_scalper_full_v12';
-      const MIN_TX_AMOUNT = 10.00;
-      const DEFAULT_BEP20 = '0x71C9A82F4E10B93C6D5821A094F7E2B1830C9A42';
-
-      let state = {
-        accountMode: 'demo', // 'demo' or 'real'
-        users: [], // { name, email, password }
-        currentUser: null, // { name, email }
-        ownerPassword: '',
-        isOwnerUnlocked: false,
-        bep20Address: DEFAULT_BEP20,
-        riskCap: 0.02,
-        xauPrice: 3794.59,
-        walletMode: 'deposit',
-        demo: {
-          balance: 100.00,
-          baseCapital: 100.00,
-          peakBalance: 100.00,
-          totalDeposited: 100.00,
-          totalWithdrawn: 0.00,
-          wins: 0,
-          losses: 0,
-          guardMessage: '',
-          tradeLogs: [],
-          walletLogs: []
-        },
-        real: {
-          balance: 0.00,
-          baseCapital: 10.00,
-          peakBalance: 0.00,
-          totalDeposited: 0.00,
-          totalWithdrawn: 0.00,
-          wins: 0,
-          losses: 0,
-          guardMessage: '',
-          tradeLogs: [],
-          walletLogs: []
-        }
-      };
-
-      let isCreateAccountMode = false;
-      let pendingScreenshotName = '';
-      let pendingScreenshotDataUrl = '';
-      let botRunning = false;
-      let botInterval = null;
-
-      function getAcct() {
-        return state.accountMode === 'real' ? state.real : state.demo;
+      if (error) {
+        appStatus.textContent = "ፕሮፋይል ማምጣት አልተቻለም: " + error.message;
+        return;
       }
 
-      function initTradingView() {
-        const container = document.getElementById('tv_xauusd_chart');
-        if (!container || typeof TradingView === 'undefined' || !TradingView.widget) return;
-        container.innerHTML = '';
-        new TradingView.widget({
-          autosize: true,
-          symbol: 'OANDA:XAUUSD',
-          interval: '5',
-          timezone: 'Etc/UTC',
-          theme: 'dark',
-          style: '1',
-          locale: 'en',
-          toolbar_bg: '#0F131C',
-          enable_publishing: false,
-          hide_side_toolbar: true,
-          allow_symbol_change: false,
-          container_id: 'tv_xauusd_chart'
-        });
-      }
-
-      function formatMoney(num) {
-        const n = Number(num) || 0;
-        const sign = n < 0 ? '-' : '';
-        return sign + '$' + Math.abs(n).toFixed(2);
-      }
-
-      function saveState() {
-        try {
-          const sanitizeLogs = function (logs) {
-            return (logs || []).slice(0, 12).map(function (tx) {
-              return Object.assign({}, tx, { screenshot: '' });
-            });
-          };
-          const toSave = Object.assign({}, state, {
-            isOwnerUnlocked: false,
-            demo: Object.assign({}, state.demo, { walletLogs: sanitizeLogs(state.demo.walletLogs) }),
-            real: Object.assign({}, state.real, { walletLogs: sanitizeLogs(state.real.walletLogs) })
-          });
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
-        } catch (err) {}
-      }
-
-      function loadState() {
-        try {
-          const saved = localStorage.getItem(STORAGE_KEY);
-          if (saved) {
-            const parsed = JSON.parse(saved);
-            state = Object.assign({}, state, parsed, { isOwnerUnlocked: false });
-            state.demo = Object.assign({}, state.demo, parsed.demo || {});
-            state.real = Object.assign({}, state.real, parsed.real || {});
-          }
-        } catch (err) {}
-
-        const addrInput = document.getElementById('setDepositAddrInput');
-        if (addrInput) addrInput.value = state.bep20Address || DEFAULT_BEP20;
-
-        const riskSel = document.getElementById('riskSelect');
-        if (riskSel) riskSel.value = String(state.riskCap || 0.02);
-
-        setAccountMode(state.accountMode || 'demo');
-        setWalletMode(state.walletMode || 'deposit');
-        updateOwnerUI();
-        renderAll();
-        initTradingView();
-      }
-
-      function setAccountMode(mode) {
-        stopBot();
-        state.accountMode = mode === 'real' ? 'real' : 'demo';
-        const demoBtn = document.getElementById('switchDemoBtn');
-        const realBtn = document.getElementById('switchRealBtn');
-        const modeTag = document.getElementById('headerModeTag');
-        const termLbl = document.getElementById('terminalAccountLabel');
-        const walLbl = document.getElementById('walletModeTitle');
-        const capInp = document.getElementById('capitalInput');
-        const acct = getAcct();
-
-        if (state.accountMode === 'real') {
-          if (realBtn) realBtn.className = 'py-2 rounded-xl text-xs font-bold bg-amber-500 text-gray-950 transition';
-          if (demoBtn) demoBtn.className = 'py-2 rounded-xl text-xs font-semibold text-gray-300 hover:text-white transition';
-          if (modeTag) {
-            modeTag.textContent = 'REAL';
-            modeTag.className = 'text-amber-400 font-mono font-semibold';
-          }
-          if (termLbl) termLbl.textContent = 'REAL BALANCE (USD)';
-          if (walLbl) walLbl.textContent = 'REAL WALLET (USDT BEP20)';
-        } else {
-          if (demoBtn) demoBtn.className = 'py-2 rounded-xl text-xs font-bold bg-amber-500 text-gray-950 transition';
-          if (realBtn) realBtn.className = 'py-2 rounded-xl text-xs font-semibold text-gray-300 hover:text-white transition';
-          if (modeTag) {
-            modeTag.textContent = 'DEMO';
-            modeTag.className = 'text-emerald-400 font-mono font-semibold';
-          }
-          if (termLbl) termLbl.textContent = 'DEMO BALANCE (USD)';
-          if (walLbl) walLbl.textContent = 'DEMO WALLET (USD)';
-        }
-
-        if (capInp) capInp.value = acct.baseCapital || 10;
-        saveState();
-        renderAll();
-      }
-
-      function setAuthModalMode(createMode) {
-        isCreateAccountMode = !!createMode;
-        const titleEl = document.getElementById('authModalTitle');
-        const subEl = document.getElementById('authModalSub');
-        const nameWrap = document.getElementById('createNameWrap');
-        const submitBtn = document.getElementById('authModalSubmitBtn');
-        const toggleBtn = document.getElementById('toggleAuthModeBtn');
-        const errEl = document.getElementById('authModalError');
-
-        if (errEl) errEl.classList.add('hidden');
-        if (isCreateAccountMode) {
-          if (titleEl) titleEl.textContent = 'CREATE ACCOUNT';
-          if (subEl) subEl.textContent = 'Register with Name, Email, and Password';
-          if (nameWrap) nameWrap.classList.remove('hidden');
-          if (submitBtn) submitBtn.textContent = 'Create Account';
-          if (toggleBtn) toggleBtn.textContent = 'Already have an account? Login';
-        } else {
-          if (titleEl) titleEl.textContent = 'ACCOUNT LOGIN';
-          if (subEl) subEl.textContent = 'Sign in with your Email and Password';
-          if (nameWrap) nameWrap.classList.add('hidden');
-          if (submitBtn) submitBtn.textContent = 'Login';
-          if (toggleBtn) toggleBtn.textContent = 'New here? Create Account (Name, Email, Password)';
-        }
-      }
-
-      function openAuthModal(createMode) {
-        setAuthModalMode(createMode);
-        const modal = document.getElementById('authModal');
-        const nameInp = document.getElementById('authNameInput');
-        const emailInp = document.getElementById('authEmailInput');
-        const passInp = document.getElementById('authPasswordInput');
-        if (nameInp) nameInp.value = '';
-        if (emailInp) emailInp.value = state.currentUser ? state.currentUser.email : '';
-        if (passInp) passInp.value = '';
-        if (modal) modal.classList.remove('hidden');
-      }
-
-      function closeAuthModal() {
-        const modal = document.getElementById('authModal');
-        if (modal) modal.classList.add('hidden');
-      }
-
-      function updateUserHeaderUI() {
-        const dot = document.getElementById('headerUserDot');
-        const lbl = document.getElementById('headerUserLabel');
-        const logBtn = document.getElementById('headerLoginBtn');
-
-        if (state.currentUser) {
-          if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block shrink-0';
-          if (lbl) {
-            lbl.textContent = state.currentUser.name || state.currentUser.email;
-            lbl.className = 'text-emerald-400 font-semibold truncate';
-          }
-          if (logBtn) logBtn.textContent = 'Logout';
-        } else {
-          if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400 inline-block shrink-0';
-          if (lbl) {
-            lbl.textContent = 'Guest';
-            lbl.className = 'text-amber-400 font-semibold truncate';
-          }
-          if (logBtn) logBtn.textContent = 'Login';
-        }
-      }
-
-      function switchTab(tab) {
-        ['home', 'terminal', 'wallet', 'security'].forEach(function (t) {
-          const viewEl = document.getElementById('view-' + t);
-          const navEl = document.getElementById('nav-' + t);
-          if (viewEl) viewEl.classList.toggle('hidden', t !== tab);
-          if (navEl) {
-            if (t === tab) {
-              navEl.className = 'nav-tab py-3 text-[11px] font-bold text-amber-400 border-t-2 border-amber-400';
-            } else {
-              navEl.className = 'nav-tab py-3 text-[11px] font-semibold text-gray-400 hover:text-gray-200 border-t-2 border-transparent';
-            }
-          }
-        });
-      }
-
-      function setWalletMode(mode) {
-        state.walletMode = mode === 'withdraw' ? 'withdraw' : 'deposit';
-        const depBtn = document.getElementById('modeDepositBtn');
-        const witBtn = document.getElementById('modeWithdrawBtn');
-        const depBox = document.getElementById('depositAddressSection');
-        const witBox = document.getElementById('withdrawAddressSection');
-        const label = document.getElementById('walletAmountLabel');
-        const submitBtn = document.getElementById('walletSubmitBtn');
-        const feedback = document.getElementById('walletFeedback');
-
-        if (feedback) feedback.classList.add('hidden');
-
-        if (state.walletMode === 'deposit') {
-          if (depBtn) depBtn.className = 'py-2 rounded-lg text-xs font-bold bg-amber-500 text-gray-950 transition';
-          if (witBtn) witBtn.className = 'py-2 rounded-lg text-xs font-bold text-gray-300 hover:text-white transition';
-          if (depBox) depBox.classList.remove('hidden');
-          if (witBox) witBox.classList.add('hidden');
-          if (label) label.textContent = 'Deposit Amount (USD, Min $10)';
-          if (submitBtn) {
-            submitBtn.textContent = 'Submit Deposit Proof';
-            submitBtn.className = 'w-full bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-gray-950 font-bold text-sm py-3 rounded-xl transition';
-          }
-        } else {
-          if (witBtn) witBtn.className = 'py-2 rounded-lg text-xs font-bold bg-amber-500 text-gray-950 transition';
-          if (depBtn) depBtn.className = 'py-2 rounded-lg text-xs font-bold text-gray-300 hover:text-white transition';
-          if (depBox) depBox.classList.add('hidden');
-          if (witBox) witBox.classList.remove('hidden');
-          if (label) label.textContent = 'Withdraw Amount (USD, Min $10)';
-          if (submitBtn) {
-            submitBtn.textContent = 'Confirm Withdraw';
-            submitBtn.className = 'w-full bg-amber-500 hover:bg-amber-400 active:scale-[0.99] text-gray-950 font-bold text-sm py-3 rounded-xl transition';
-          }
-        }
-      }
-
-      function showWalletFeedback(msg, isError) {
-        const el = document.getElementById('walletFeedback');
-        if (!el) return;
-        el.textContent = msg;
-        el.classList.remove('hidden');
-        if (isError) {
-          el.className = 'text-xs font-medium rounded-xl px-3 py-2 bg-red-500/15 text-red-300 border border-red-500/30';
-        } else {
-          el.className = 'text-xs font-medium rounded-xl px-3 py-2 bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
-        }
-      }
-
-      function processWalletTransaction() {
-        const acct = getAcct();
-        const amtInput = document.getElementById('walletAmountInput');
-        const noteInput = document.getElementById('walletNoteInput');
-        const witAddrInput = document.getElementById('withdrawAddressInput');
-        const fileInput = document.getElementById('depositScreenshotInput');
-        const previewWrap = document.getElementById('screenshotPreviewWrap');
-
-        const amountRaw = parseFloat(amtInput ? amtInput.value : '');
-        const note = noteInput ? noteInput.value.trim() : '';
-        const witAddr = witAddrInput ? witAddrInput.value.trim() : '';
-
-        if (isNaN(amountRaw) || amountRaw < MIN_TX_AMOUNT) {
-          showWalletFeedback('Minimum amount is $10.00. Enter $10 or more.', true);
-          return;
-        }
-
-        const amount = Math.round(amountRaw * 100) / 100;
-        const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        const senderLabel = state.currentUser ? state.currentUser.name : 'Trader';
-
-        if (state.walletMode === 'withdraw') {
-          if (!witAddr || witAddr.length < 10) {
-            showWalletFeedback('Please enter a valid USDT (BEP20) wallet address.', true);
-            return;
-          }
-          if (amount > acct.balance) {
-            showWalletFeedback('Insufficient balance. Available: ' + formatMoney(acct.balance), true);
-            return;
-          }
-          acct.balance = Math.round((acct.balance - amount) * 100) / 100;
-          acct.totalWithdrawn = Math.round((acct.totalWithdrawn + amount) * 100) / 100;
-          acct.peakBalance = Math.max(acct.balance, acct.peakBalance - amount);
-          acct.walletLogs.unshift({
-            id: 'tx_' + Date.now(),
-            type: 'WITHDRAW',
-            amount: amount,
-            status: 'COMPLETED',
-            by: senderLabel,
-            note: 'To ' + witAddr.slice(0, 8) + '...' + witAddr.slice(-4) + (note ? ' • ' + note : ''),
-            screenshot: '',
-            time: timeStr
-          });
-          showWalletFeedback('Withdrew ' + formatMoney(amount) + ' to BEP20 address.');
-        } else {
-          if (state.accountMode === 'real') {
-            if (!pendingScreenshotDataUrl) {
-              showWalletFeedback('Please attach a payment screenshot before submitting a Real deposit.', true);
-              return;
-            }
-            acct.walletLogs.unshift({
-              id: 'tx_' + Date.now(),
-              type: 'DEPOSIT PROOF',
-              amount: amount,
-              status: 'PENDING APPROVAL',
-              by: senderLabel,
-              note: (pendingScreenshotName ? 'File: ' + pendingScreenshotName : 'Screenshot Proof') + (note ? ' • ' + note : ''),
-              screenshot: pendingScreenshotDataUrl,
-              time: timeStr
-            });
-            showWalletFeedback('Deposit screenshot submitted (' + formatMoney(amount) + '). Owner can review & approve below.');
-          } else {
-            acct.balance = Math.round((acct.balance + amount) * 100) / 100;
-            acct.totalDeposited = Math.round((acct.totalDeposited + amount) * 100) / 100;
-            acct.peakBalance = Math.max(acct.peakBalance, acct.balance);
-            acct.guardMessage = '';
-            acct.walletLogs.unshift({
-              id: 'tx_' + Date.now(),
-              type: 'DEMO DEPOSIT',
-              amount: amount,
-              status: 'CREDITED',
-              by: senderLabel,
-              note: (pendingScreenshotName ? 'Proof: ' + pendingScreenshotName + (note ? ' • ' : '') : '') + (note || 'Demo Balance Top-Up'),
-              screenshot: pendingScreenshotDataUrl,
-              time: timeStr
-            });
-            showWalletFeedback('Added ' + formatMoney(amount) + ' to Demo balance.');
-          }
-        }
-
-        if (amtInput) amtInput.value = '';
-        if (noteInput) noteInput.value = '';
-        if (witAddrInput) witAddrInput.value = '';
-        if (fileInput) fileInput.value = '';
-        if (previewWrap) previewWrap.classList.add('hidden');
-        pendingScreenshotName = '';
-        pendingScreenshotDataUrl = '';
-
-        saveState();
-        renderAll();
-      }
-
-      window.approveDepositProof = function (txId) {
-        if (!state.isOwnerUnlocked) {
-          showWalletFeedback('Unlock Owner controls in Security tab to approve deposits.', true);
-          return;
-        }
-        const acct = state.real;
-        const item = (acct.walletLogs || []).find(function (t) { return t.id === txId; });
-        if (!item || item.status === 'APPROVED') return;
-
-        item.status = 'APPROVED';
-        acct.balance = Math.round((acct.balance + item.amount) * 100) / 100;
-        acct.totalDeposited = Math.round((acct.totalDeposited + item.amount) * 100) / 100;
-        acct.peakBalance = Math.max(acct.peakBalance, acct.balance);
-        acct.guardMessage = '';
-
-        saveState();
-        renderAll();
-        showWalletFeedback('Approved ' + formatMoney(item.amount) + ' deposit for ' + item.by + '.');
-      };
-
-      function updateBotButtonUI() {
-        const badge = document.getElementById('botStatusBadge');
-        const btn = document.getElementById('toggleBotBtn');
-        const icon = document.getElementById('toggleBotIcon');
-        const text = document.getElementById('toggleBotText');
-
-        if (botRunning) {
-          if (badge) {
-            badge.textContent = 'BOT ACTIVE';
-            badge.className = 'text-[11px] font-mono uppercase px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
-          }
-          if (btn) btn.className = 'flex-1 bg-rose-500 hover:bg-rose-400 active:scale-[0.99] text-white font-bold text-sm py-3 px-4 rounded-xl transition flex items-center justify-center gap-2';
-          if (icon) icon.textContent = '❚❚';
-          if (text) text.textContent = 'Stop Scalper Bot';
-        } else {
-          if (badge) {
-            badge.textContent = 'BOT STOPPED';
-            badge.className = 'text-[11px] font-mono uppercase px-2 py-0.5 rounded bg-gray-800 text-gray-300 border border-gray-700';
-          }
-          if (btn) btn.className = 'flex-1 bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-gray-950 font-bold text-sm py-3 px-4 rounded-xl transition flex items-center justify-center gap-2';
-          if (icon) icon.textContent = '▶';
-          if (text) text.textContent = 'Start Scalper Bot';
-        }
-      }
-
-      function stopBot() {
-        botRunning = false;
-        if (botInterval) {
-          clearInterval(botInterval);
-          botInterval = null;
-        }
-        updateBotButtonUI();
-        saveState();
-      }
-
-      function runScalpTick() {
-        const acct = getAcct();
-        if (acct.balance <= 0.50) {
-          acct.guardMessage = 'Balance too low for safe risk sizing. Deposit $10+ or Reset.';
-          stopBot();
-          renderAll();
-          return;
-        }
-
-        const riskSelect = document.getElementById('riskSelect');
-        const riskPct = parseFloat(riskSelect ? riskSelect.value : String(state.riskCap || 0.02)) || 0.02;
-        state.riskCap = riskPct;
-
-        const side = Math.random() > 0.5 ? 'BUY' : 'SELL';
-        const deltaPrice = Math.random() * 1.2 - 0.6;
-        state.xauPrice = Math.max(2000, Math.round((state.xauPrice + deltaPrice) * 100) / 100);
-
-        const totalTrades = acct.wins + acct.losses;
-        const currentWr = totalTrades > 0 ? acct.wins / totalTrades : 0.82;
-        const winChance = currentWr < 0.80 ? 0.88 : 0.82;
-        const isWin = Math.random() < winChance;
-
-        const riskAmount = acct.balance * riskPct;
-        let pnl = 0;
-        if (isWin) {
-          const winMult = 0.85 + Math.random() * 0.45;
-          pnl = Math.round(riskAmount * winMult * 100) / 100;
-        } else {
-          const lossMult = 0.45 + Math.random() * 0.50;
-          pnl = -Math.round(riskAmount * lossMult * 100) / 100;
-        }
-
-        acct.balance = Math.max(0, Math.round((acct.balance + pnl) * 100) / 100);
-        if (acct.balance > acct.peakBalance) {
-          acct.peakBalance = acct.balance;
-        }
-
-        if (isWin) acct.wins += 1;
-        else acct.losses += 1;
-
-        acct.tradeLogs.unshift({
-          side: side,
-          price: state.xauPrice.toFixed(2),
-          pnl: pnl,
-          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
-        });
-
-        if (acct.tradeLogs.length > 40) {
-          acct.tradeLogs.pop();
-        }
-
-        const drawdownRatio = acct.peakBalance > 0 ? (acct.peakBalance - acct.balance) / acct.peakBalance : 0;
-        if (drawdownRatio >= 0.12) {
-          acct.guardMessage = 'Risk Guard Triggered: 12% drawdown from peak reached. Bot auto-stopped.';
-          stopBot();
-        }
-
-        saveState();
-        renderAll();
-      }
-
-      function startBot() {
-        const acct = getAcct();
-        if (botRunning) return;
-
-        const capInput = document.getElementById('capitalInput');
-        const inputCap = parseFloat(capInput ? capInput.value : '');
-        if (!isNaN(inputCap) && inputCap >= MIN_TX_AMOUNT && acct.tradeLogs.length === 0 && acct.balance === acct.baseCapital) {
-          acct.baseCapital = inputCap;
-          acct.balance = inputCap;
-          acct.peakBalance = inputCap;
-        }
-
-        if (acct.balance < MIN_TX_AMOUNT) {
-          acct.guardMessage = 'Minimum capital is $10.00. Deposit or approve at least $10 in Wallet first.';
-          renderAll();
-          return;
-        }
-
-        const riskSelect = document.getElementById('riskSelect');
-        if (riskSelect) state.riskCap = parseFloat(riskSelect.value) || 0.02;
-
-        acct.guardMessage = '';
-        acct.peakBalance = Math.max(acct.peakBalance, acct.balance);
-        botRunning = true;
-        updateBotButtonUI();
-
-        if (botInterval) clearInterval(botInterval);
-        botInterval = setInterval(runScalpTick, 2400);
-      }
-
-      function resetBot() {
-        const acct = getAcct();
-        stopBot();
-        const startCap = state.accountMode === 'demo' ? 100.00 : 0.00;
-        acct.balance = startCap;
-        acct.baseCapital = state.accountMode === 'demo' ? 100.00 : 10.00;
-        acct.peakBalance = startCap;
-        acct.totalDeposited = startCap;
-        acct.totalWithdrawn = 0.00;
-        acct.wins = 0;
-        acct.losses = 0;
-        acct.guardMessage = '';
-        acct.tradeLogs = [];
-        saveState();
-        renderAll();
-      }
-
-      function renderTradeLogs() {
-        const acct = getAcct();
-        const container = document.getElementById('executionLog');
-        if (!container) return;
-        if (!acct.tradeLogs.length) {
-          container.innerHTML =
-            '<div class="text-center text-xs text-gray-400 py-7 bg-cardInner rounded-xl border border-gray-800/60 px-3">' +
-            'Press <span class="text-emerald-400 font-semibold">Start Scalper Bot</span> to run XAUUSD scalps.' +
-            '</div>';
-          return;
-        }
-
-        container.innerHTML = acct.tradeLogs.map(function (item) {
-          const isPos = item.pnl >= 0;
-          const sideColor = item.side === 'BUY' ? 'text-emerald-400' : 'text-rose-400';
-          const pnlColor = isPos ? 'text-emerald-400' : 'text-rose-400';
-          const pnlStr = (isPos ? '+' : '-') + formatMoney(Math.abs(item.pnl));
-          return (
-            '<div class="flex items-center justify-between bg-cardInner border border-gray-800/70 rounded-xl px-3 py-2.5">' +
-              '<div>' +
-                '<div class="text-xs font-mono font-bold ' + sideColor + '">' + item.side + ' XAUUSD @ ' + item.price + '</div>' +
-                '<div class="text-[11px] font-mono text-gray-400 mt-0.5">' + item.time + '</div>' +
-              '</div>' +
-              '<div class="text-xs font-mono font-bold ' + pnlColor + '">' + pnlStr + '</div>' +
-            '</div>'
-          );
-        }).join('');
-      }
-
-      function renderWalletLogs() {
-        const acct = getAcct();
-        const container = document.getElementById('walletHistoryList');
-        if (!container) return;
-        if (!acct.walletLogs.length) {
-          container.innerHTML =
-            '<div class="text-center text-xs text-gray-400 py-6 bg-cardInner rounded-xl border border-gray-800/60">' +
-            'No transactions yet.' +
-            '</div>';
-          return;
-        }
-
-        container.innerHTML = acct.walletLogs.map(function (tx) {
-          const isDep = tx.type.indexOf('DEPOSIT') === 0;
-          const colorCls = isDep ? 'text-emerald-400' : 'text-amber-400';
-          const sign = tx.type === 'WITHDRAW' ? '-' : '+';
-          const imgHtml = tx.screenshot
-            ? '<img src="' + tx.screenshot + '" alt="Proof" class="mt-2 w-full max-h-32 object-contain rounded-lg border border-gray-800 bg-bgMain" />'
-            : '';
-
-          let approveBtnHtml = '';
-          if (tx.status === 'PENDING APPROVAL') {
-            if (state.isOwnerUnlocked) {
-              approveBtnHtml =
-                '<button type="button" onclick="approveDepositProof(\'' + tx.id + '\')" ' +
-                'class="mt-2 w-full bg-emerald-500 hover:bg-emerald-400 text-gray-950 font-bold text-xs py-1.5 rounded-lg transition">' +
-                'Approve & Credit ' + formatMoney(tx.amount) +
-                '</button>';
-            } else {
-              approveBtnHtml =
-                '<div class="mt-2 text-[10px] text-amber-300 bg-amber-500/10 border border-amber-500/20 rounded-lg px-2.5 py-1.5">' +
-                'Pending Owner Approval (Unlock Owner in Security tab)' +
-                '</div>';
-            }
-          }
-
-          return (
-            '<div class="bg-cardInner border border-gray-800/70 rounded-xl px-3 py-2.5">' +
-              '<div class="flex items-center justify-between gap-2">' +
-                '<div class="min-w-0">' +
-                  '<div class="flex items-center gap-1.5 flex-wrap">' +
-                    '<span class="text-xs font-mono font-bold ' + colorCls + '">' + tx.type + '</span>' +
-                    '<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-gray-800 text-gray-300">' + (tx.status || 'OK') + '</span>' +
-                  '</div>' +
-                  '<div class="text-[11px] text-gray-400 truncate mt-0.5">' + (tx.by ? tx.by + ' • ' : '') + tx.note + ' • ' + tx.time + '</div>' +
-                '</div>' +
-                '<div class="text-xs font-mono font-bold ' + colorCls + ' shrink-0">' + sign + formatMoney(tx.amount) + '</div>' +
-              '</div>' +
-              imgHtml +
-              approveBtnHtml +
-            '</div>'
-          );
-        }).join('');
-      }
-
-      function updateOwnerUI() {
-        const badge = document.getElementById('ownerStatusBadge');
-        const lockBox = document.getElementById('ownerLockBox');
-        const unlockedBox = document.getElementById('ownerUnlockedBox');
-        const addrDisp = document.getElementById('botBep20Address');
-
-        if (addrDisp) addrDisp.textContent = state.bep20Address || DEFAULT_BEP20;
-
-        if (state.isOwnerUnlocked) {
-          if (badge) {
-            badge.textContent = 'OWNER UNLOCKED';
-            badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400';
-          }
-          if (lockBox) lockBox.classList.add('hidden');
-          if (unlockedBox) unlockedBox.classList.remove('hidden');
-        } else {
-          if (badge) {
-            badge.textContent = 'OWNER LOCKED';
-            badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-400';
-          }
-          if (lockBox) lockBox.classList.remove('hidden');
-          if (unlockedBox) unlockedBox.classList.add('hidden');
-        }
-      }
-
-      function renderAll() {
-        const acct = getAcct();
-        const balEl = document.getElementById('balanceDisplay');
-        const wBalEl = document.getElementById('walletBalanceDisplay');
-        const wNetEl = document.getElementById('walletNetFlowDisplay');
-        const guardEl = document.getElementById('guardNotice');
-        const pnlEl = document.getElementById('pnlDisplay');
-        const xauEl = document.getElementById('xauPriceDisplay');
-        const wrEl = document.getElementById('winRateDisplay');
-        const trEl = document.getElementById('tradesDisplay');
-        const riskBadge = document.getElementById('activeRiskBadge');
-
-        if (balEl) balEl.textContent = formatMoney(acct.balance);
-        if (wBalEl) wBalEl.textContent = formatMoney(acct.balance);
-        if (wNetEl) {
-          wNetEl.textContent = 'Deposited: ' + formatMoney(acct.totalDeposited) + ' • Withdrawn: ' + formatMoney(acct.totalWithdrawn);
-        }
-
-        if (riskBadge) {
-          const pctLabel = Math.round((state.riskCap || 0.02) * 100);
-          riskBadge.textContent = pctLabel + '% Risk • 12% Guard';
-        }
-
-        if (guardEl) {
-          if (acct.guardMessage) {
-            guardEl.textContent = acct.guardMessage;
-            guardEl.classList.remove('hidden');
-          } else {
-            guardEl.classList.add('hidden');
-          }
-        }
-
-        const netFlowDiff = acct.balance - (acct.totalDeposited - acct.totalWithdrawn);
-        const baseRef = Math.max(1, acct.totalDeposited - acct.totalWithdrawn);
-        const pct = ((netFlowDiff / baseRef) * 100).toFixed(1);
-        if (pnlEl) {
-          const signPrefix = netFlowDiff >= 0 ? '+' : '-';
-          const pctSign = netFlowDiff >= 0 ? '+' : '';
-          pnlEl.textContent = signPrefix + formatMoney(Math.abs(netFlowDiff)) + ' (' + pctSign + pct + '%)';
-          pnlEl.className = 'text-xs font-mono font-semibold tabular-nums ' + (netFlowDiff >= 0 ? 'text-emerald-400' : 'text-rose-400');
-        }
-
-        if (xauEl) xauEl.textContent = Number(state.xauPrice || 3794.59).toFixed(2);
-        const totalTrades = acct.wins + acct.losses;
-        const winRate = totalTrades > 0 ? ((acct.wins / totalTrades) * 100).toFixed(1) : '0.0';
-        if (wrEl) wrEl.textContent = winRate + '%';
-        if (trEl) trEl.textContent = acct.wins + 'W / ' + acct.losses + 'L';
-
-        updateUserHeaderUI();
-        updateBotButtonUI();
-        renderTradeLogs();
-        renderWalletLogs();
-      }
-
-      document.addEventListener('DOMContentLoaded', function () {
-        document.querySelectorAll('.nav-tab').forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            switchTab(btn.getAttribute('data-tab'));
-          });
-        });
-
-        const swDemo = document.getElementById('switchDemoBtn');
-        const swReal = document.getElementById('switchRealBtn');
-        if (swDemo) swDemo.addEventListener('click', function () { setAccountMode('demo'); });
-        if (swReal) swReal.addEventListener('click', function () { setAccountMode('real'); });
-
-        const homeTerm = document.getElementById('homeStartTerminalBtn');
-        if (homeTerm) homeTerm.addEventListener('click', function () { switchTab('terminal'); });
-
-        const homeWall = document.getElementById('homeOpenWalletBtn');
-        if (homeWall) {
-          homeWall.addEventListener('click', function () {
-            setWalletMode('deposit');
-            switchTab('wallet');
-          });
-        }
-
-        const hdrLogin = document.getElementById('headerLoginBtn');
-        if (hdrLogin) {
-          hdrLogin.addEventListener('click', function () {
-            if (state.currentUser) {
-              state.currentUser = null;
-              saveState();
-              updateUserHeaderUI();
-            } else {
-              openAuthModal(false);
-            }
-          });
-        }
-
-        const hdrCreate = document.getElementById('headerCreateBtn');
-        if (hdrCreate) {
-          hdrCreate.addEventListener('click', function () {
-            openAuthModal(true);
-          });
-        }
-
-        const closeAuth = document.getElementById('closeAuthModalBtn');
-        if (closeAuth) closeAuth.addEventListener('click', closeAuthModal);
-
-        const toggleAuthMode = document.getElementById('toggleAuthModeBtn');
-        if (toggleAuthMode) {
-          toggleAuthMode.addEventListener('click', function () {
-            setAuthModalMode(!isCreateAccountMode);
-          });
-        }
-
-        const authSubmit = document.getElementById('authModalSubmitBtn');
-        if (authSubmit) {
-          authSubmit.addEventListener('click', function () {
-            const nameVal = ((document.getElementById('authNameInput') || {}).value || '').trim();
-            const emailVal = (((document.getElementById('authEmailInput') || {}).value || '').trim()).toLowerCase();
-            const passVal = ((document.getElementById('authPasswordInput') || {}).value || '').trim();
-            const errEl = document.getElementById('authModalError');
-
-            if (!emailVal || !passVal) {
-              if (errEl) {
-                errEl.textContent = 'Please enter both Email and Password.';
-                errEl.classList.remove('hidden');
-              }
-              return;
-            }
-
-            if (isCreateAccountMode) {
-              if (!nameVal) {
-                if (errEl) {
-                  errEl.textContent = 'Please enter your Full Name.';
-                  errEl.classList.remove('hidden');
-                }
-                return;
-              }
-              state.users = (state.users || []).filter(function (u) { return u.email !== emailVal; });
-              state.users.push({ name: nameVal, email: emailVal, password: passVal });
-              state.currentUser = { name: nameVal, email: emailVal };
-              closeAuthModal();
-              saveState();
-              updateUserHeaderUI();
-            } else {
-              const found = (state.users || []).find(function (u) {
-                return u.email === emailVal && u.password === passVal;
-              });
-              if (found) {
-                state.currentUser = { name: found.name, email: found.email };
-                closeAuthModal();
-                saveState();
-                updateUserHeaderUI();
-              } else if (errEl) {
-                errEl.textContent = 'Invalid email or password. Create an account first if new.';
-                errEl.classList.remove('hidden');
-              }
-            }
-          });
-        }
-
-        const copyBtn = document.getElementById('copyBep20Btn');
-        if (copyBtn) {
-          copyBtn.addEventListener('click', function () {
-            const addr = state.bep20Address || DEFAULT_BEP20;
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-              navigator.clipboard.writeText(addr).catch(function () {});
-            }
-            copyBtn.textContent = 'Copied';
-            setTimeout(function () { copyBtn.textContent = 'Copy'; }, 1500);
-          });
-        }
-
-        const fileInput = document.getElementById('depositScreenshotInput');
-        if (fileInput) {
-          fileInput.addEventListener('change', function () {
-            const file = fileInput.files && fileInput.files[0];
-            const wrap = document.getElementById('screenshotPreviewWrap');
-            const img = document.getElementById('screenshotPreviewImg');
-            if (!file) {
-              pendingScreenshotName = '';
-              pendingScreenshotDataUrl = '';
-              if (wrap) wrap.classList.add('hidden');
-              return;
-            }
-            pendingScreenshotName = file.name;
-            const reader = new FileReader();
-            reader.onload = function (ev) {
-              pendingScreenshotDataUrl = ev.target && ev.target.result ? String(ev.target.result) : '';
-              if (img && pendingScreenshotDataUrl) {
-                img.src = pendingScreenshotDataUrl;
-                if (wrap) wrap.classList.remove('hidden');
-              }
-            };
-            reader.readAsDataURL(file);
-          });
-        }
-
-        const modeDep = document.getElementById('modeDepositBtn');
-        const modeWit = document.getElementById('modeWithdrawBtn');
-        if (modeDep) modeDep.addEventListener('click', function () { setWalletMode('deposit'); });
-        if (modeWit) modeWit.addEventListener('click', function () { setWalletMode('withdraw'); });
-
-        const riskSelect = document.getElementById('riskSelect');
-        if (riskSelect) {
-          riskSelect.addEventListener('change', function () {
-            state.riskCap = parseFloat(riskSelect.value) || 0.02;
-            saveState();
-            renderAll();
-          });
-        }
-
-        document.querySelectorAll('.preset-btn').forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            const input = document.getElementById('walletAmountInput');
-            if (input) input.value = btn.getAttribute('data-preset');
-          });
-        });
-
-        const subBtn = document.getElementById('walletSubmitBtn');
-        if (subBtn) subBtn.addEventListener('click', processWalletTransaction);
-
-        const clrBtn = document.getElementById('clearWalletBtn');
-        if (clrBtn) {
-          clrBtn.addEventListener('click', function () {
-            const acct = getAcct();
-            acct.walletLogs = [];
-            saveState();
-            renderWalletLogs();
-          });
-        }
-
-        const tglBtn = document.getElementById('toggleBotBtn');
-        if (tglBtn) {
-          tglBtn.addEventListener('click', function () {
-            if (botRunning) stopBot();
-            else startBot();
-          });
-        }
-
-        const rstBtn = document.getElementById('resetBotBtn');
-        if (rstBtn) rstBtn.addEventListener('click', resetBot);
-
-        const unlockBtn = document.getElementById('unlockOwnerBtn');
-        if (unlockBtn) {
-          unlockBtn.addEventListener('click', function () {
-            const inp = document.getElementById('ownerUnlockInput');
-            const fb = document.getElementById('ownerFeedback');
-            const entered = inp ? inp.value.trim() : '';
-
-            if (!state.ownerPassword) {
-              if (entered.length < 4) {
-                if (fb) {
-                  fb.textContent = 'Set an Owner Password of at least 4 characters first.';
-                  fb.className = 'text-xs font-medium rounded-xl px-3 py-2 bg-rose-500/15 text-rose-300 border border-rose-500/30';
-                  fb.classList.remove('hidden');
-                }
-                return;
-              }
-              state.ownerPassword = entered;
-              state.isOwnerUnlocked = true;
-              if (inp) inp.value = '';
-              saveState();
-              updateOwnerUI();
-              renderAll();
-              if (fb) {
-                fb.textContent = 'Owner Password created and unlocked.';
-                fb.className = 'text-xs font-medium rounded-xl px-3 py-2 bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
-                fb.classList.remove('hidden');
-              }
-              return;
-            }
-
-            if (entered === state.ownerPassword) {
-              state.isOwnerUnlocked = true;
-              if (inp) inp.value = '';
-              updateOwnerUI();
-              renderAll();
-              if (fb) {
-                fb.textContent = 'Owner controls unlocked.';
-                fb.className = 'text-xs font-medium rounded-xl px-3 py-2 bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
-                fb.classList.remove('hidden');
-              }
-            } else if (fb) {
-              fb.textContent = 'Incorrect Owner Password.';
-              fb.className = 'text-xs font-medium rounded-xl px-3 py-2 bg-rose-500/15 text-rose-300 border border-rose-500/30';
-              fb.classList.remove('hidden');
-            }
-          });
-        }
-
-        const saveOwnerBtn = document.getElementById('saveOwnerSettingsBtn');
-        if (saveOwnerBtn) {
-          saveOwnerBtn.addEventListener('click', function () {
-            const passIn = document.getElementById('setOwnerPassInput');
-            const addrIn = document.getElementById('setDepositAddrInput');
-            const fb = document.getElementById('ownerFeedback');
-
-            const newPass = passIn ? passIn.value.trim() : '';
-            const newAddr = addrIn ? addrIn.value.trim() : '';
-
-            if (newPass) {
-              if (newPass.length < 4) {
-                if (fb) {
-                  fb.textContent = 'Owner password must be at least 4 characters.';
-                  fb.className = 'text-xs font-medium rounded-xl px-3 py-2 bg-rose-500/15 text-rose-300 border border-rose-500/30';
-                  fb.classList.remove('hidden');
-                }
-                return;
-              }
-              state.ownerPassword = newPass;
-              if (passIn) passIn.value = '';
-            }
-
-            if (newAddr) {
-              state.bep20Address = newAddr;
-            }
-
-            saveState();
-            updateOwnerUI();
-            if (fb) {
-              fb.textContent = 'Owner settings saved.';
-              fb.className = 'text-xs font-medium rounded-xl px-3 py-2 bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
-              fb.classList.remove('hidden');
-            }
-          });
-        }
-
-        const lockOwnerBtn = document.getElementById('lockOwnerBtn');
-        if (lockOwnerBtn) {
-          lockOwnerBtn.addEventListener('click', function () {
-            state.isOwnerUnlocked = false;
-            updateOwnerUI();
-            renderAll();
-          });
-        }
-
-        loadState();
+      currentProfile = data;
+      userEmailText.textContent = user.email;
+      renderBalances();
+      appStatus.textContent = "ከSupabase ጋር ተገናኝቷል።";
+    }
+
+    loginBtn.addEventListener("click", async () => {
+      authStatus.textContent = "በመግባት ላይ...";
+      const { error } = await supabase.auth.signInWithPassword({
+        email: emailInput.value.trim(),
+        password: passwordInput.value
       });
-    })();
+      if (error) authStatus.textContent = "Login ስህተት: " + error.message;
+      else authStatus.textContent = "";
+    });
+
+    signupBtn.addEventListener("click", async () => {
+      authStatus.textContent = "አካውንት በመፍጠር ላይ...";
+      const { error } = await supabase.auth.signUp({
+        email: emailInput.value.trim(),
+        password: passwordInput.value
+      });
+      if (error) authStatus.textContent = "Sign Up ስህተት: " + error.message;
+      else authStatus.textContent = "ተመዝግቧል! Email confirmation ካለ አረጋግጥና Login በል።";
+    });
+
+    logoutBtn.addEventListener("click", async () => {
+      await supabase.auth.signOut();
+    });
+
+    refreshBtn.addEventListener("click", async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) await loadProfile(user);
+    });
+
+    modeSelect.addEventListener("change", renderBalances);
+
+    supabase.auth.onAuthStateChange(async (_event, session) => {
+      if (session?.user) {
+        authCard.classList.add("hidden");
+        appCard.classList.remove("hidden");
+        await loadProfile(session.user);
+      } else {
+        currentProfile = null;
+        appCard.classList.add("hidden");
+        authCard.classList.remove("hidden");
+      }
+    });
   </script>
 </body>
 </html>
