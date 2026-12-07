@@ -67,7 +67,7 @@
           id="authPinInput"
           type="password"
           inputmode="numeric"
-          placeholder="Enter PIN (default: 1234)"
+          placeholder="Enter your PIN"
           class="w-full bg-cardInner border border-gray-700 focus:border-amber-500 rounded-xl px-3.5 py-2.5 text-sm font-mono text-white outline-none"
         />
       </div>
@@ -128,16 +128,16 @@
   <main class="max-w-md mx-auto px-4 pt-3.5 space-y-4">
 
     <!-- Market Status Banner -->
-    <div id="marketStatusBanner" class="bg-rose-500/15 border border-rose-500/40 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+    <div id="marketStatusBanner" class="bg-emerald-500/15 border border-emerald-500/40 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
-        <span id="marketDot" class="w-2 h-2 rounded-full bg-rose-400 shrink-0"></span>
+        <span id="marketDot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
         <div class="truncate">
-          <span id="marketTitle" class="text-xs font-bold text-rose-300">GOLD MARKET CLOSED (WEEKEND)</span>
-          <span id="marketSub" class="block text-[10px] text-rose-200/80 truncate">Spot XAUUSD closed for weekend • Opens Monday</span>
+          <span id="marketTitle" class="text-xs font-bold text-emerald-300">GOLD MARKET MONITOR (XAUUSD)</span>
+          <span id="marketSub" class="block text-[10px] text-emerald-200/80 truncate">Live chart active • 12% drawdown guard ready</span>
         </div>
       </div>
-      <span id="marketBadge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-rose-500/20 text-rose-200 shrink-0">
-        CLOSED
+      <span id="marketBadge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-200 shrink-0">
+        LIVE
       </span>
     </div>
 
@@ -151,7 +151,7 @@
           Trade Gold Smarter with <span class="text-amber-400">Strict Risk Guard</span>
         </h1>
         <p class="text-xs text-gray-400 leading-relaxed">
-          Mobile-first gold scalping terminal built with 1%–2% capped per-trade loss, 12% peak drawdown protection, BEP20 wallet proof logging, and live market status awareness.
+          Mobile-first gold scalping terminal with selectable risk per scalp (1% to 5%), 12% peak drawdown protection, BEP20 wallet proof logging, and custom PIN lock.
         </p>
 
         <div class="grid grid-cols-2 gap-2.5 pt-1 text-left">
@@ -164,8 +164,8 @@
             <div class="text-lg font-extrabold font-mono text-amber-400 mt-0.5">-12.0% Max</div>
           </div>
           <div class="bg-cardInner border border-gray-800/80 rounded-xl p-3">
-            <div class="text-[10px] uppercase text-gray-400">Loss Per Scalp</div>
-            <div class="text-lg font-extrabold font-mono text-white mt-0.5">1% – 2%</div>
+            <div class="text-[10px] uppercase text-gray-400">Risk Per Scalp</div>
+            <div class="text-lg font-extrabold font-mono text-white mt-0.5">1% – 5%</div>
           </div>
           <div class="bg-cardInner border border-gray-800/80 rounded-xl p-3">
             <div class="text-[10px] uppercase text-gray-400">Min Real Entry</div>
@@ -241,7 +241,7 @@
       <div class="bg-cardBg border border-gray-800/90 rounded-2xl p-4 space-y-3.5">
         <div class="flex items-center justify-between">
           <h2 class="text-sm font-bold text-white">Scalper & Risk Controls</h2>
-          <span class="text-[11px] font-mono text-emerald-400">Max 2% Risk • 12% Guard</span>
+          <span id="activeRiskBadge" class="text-[11px] font-mono text-emerald-400">2% Risk • 12% Guard</span>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
@@ -262,14 +262,16 @@
               id="riskSelect"
               class="w-full bg-cardInner border border-gray-700/80 focus:border-amber-500 rounded-xl px-2.5 py-2 text-sm font-mono text-white outline-none">
               <option value="0.01">1% Ultra Safe</option>
-              <option value="0.02" selected>2% Strict Loss Cap</option>
+              <option value="0.02" selected>2% Small Loss Cap</option>
+              <option value="0.03">3% Conservative Growth</option>
+              <option value="0.05">5% Active Scalp</option>
             </select>
           </div>
         </div>
 
         <label class="flex items-center gap-2 text-[11px] text-gray-300 bg-cardInner border border-gray-800 rounded-xl px-3 py-2">
-          <input id="allowClosedTradeCheckbox" type="checkbox" class="rounded accent-amber-500">
-          <span>Allow execution log while market is closed (for testing)</span>
+          <input id="allowClosedTradeCheckbox" type="checkbox" class="rounded accent-amber-500" checked>
+          <span>Run continuous scalp log & risk guard test</span>
         </label>
 
         <div class="flex items-center gap-2.5 pt-1">
@@ -427,14 +429,17 @@
     <!-- SECURITY & RISK TAB -->
     <section id="view-security" class="hidden space-y-4">
       <div class="bg-cardBg border border-gray-800/90 rounded-2xl p-4 space-y-3">
-        <h2 class="text-sm font-bold text-white">Real Account Security & PIN</h2>
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-white">Real Account Security & PIN</h2>
+          <span class="text-[11px] font-mono text-amber-400">Active PIN: <strong id="currentPinDisplay">1234</strong></span>
+        </div>
         <div>
-          <label class="block text-xs text-gray-400 mb-1">Set Real Account PIN</label>
+          <label class="block text-xs text-gray-400 mb-1">Change Real Account PIN (4+ digits)</label>
           <input
             id="setPinInput"
-            type="password"
+            type="text"
             inputmode="numeric"
-            placeholder="e.g. 1234"
+            placeholder="Type your new PIN (e.g. 5678)"
             class="w-full bg-cardInner border border-gray-700 focus:border-amber-500 rounded-xl px-3 py-2 text-xs font-mono text-white outline-none"
           />
         </div>
@@ -443,7 +448,7 @@
             id="savePinBtn"
             type="button"
             class="flex-1 bg-amber-500 hover:bg-amber-400 text-gray-950 font-bold text-xs py-2.5 rounded-xl transition">
-            Save PIN
+            Save New PIN
           </button>
           <button
             id="lockAccountBtn"
@@ -452,14 +457,14 @@
             Lock
           </button>
         </div>
-        <div id="pinFeedback" class="text-xs text-emerald-400 hidden"></div>
+        <div id="pinFeedback" class="text-xs font-medium rounded-xl px-3 py-2 hidden"></div>
       </div>
 
       <div class="bg-cardBg border border-gray-800/90 rounded-2xl p-4 space-y-2.5 text-xs">
         <h2 class="text-sm font-bold text-white">Risk Management Rules ($10+ Real)</h2>
         <div class="flex justify-between py-2 border-b border-gray-800/70">
-          <span class="text-gray-400">Max Loss Per Scalp</span>
-          <span class="font-mono text-emerald-400 font-semibold">1% – 2% Capped</span>
+          <span class="text-gray-400">Risk Options Per Scalp</span>
+          <span class="font-mono text-emerald-400 font-semibold">1% • 2% • 3% • 5%</span>
         </div>
         <div class="flex justify-between py-2 border-b border-gray-800/70">
           <span class="text-gray-400">Drawdown Guard</span>
@@ -496,7 +501,7 @@
   <script src="https://s3.tradingview.com/tv.js"></script>
   <script>
     (function () {
-      const STORAGE_KEY = 'habesha_scalper_tv_v10';
+      const STORAGE_KEY = 'habesha_scalper_tv_v11';
       const MIN_TX_AMOUNT = 10.00;
       const BOT_BEP20_ADDRESS = '0x71C9A82F4E10B93C6D5821A094F7E2B1830C9A42';
 
@@ -510,6 +515,7 @@
         totalDeposited: 10.00,
         totalWithdrawn: 0.00,
         xauPrice: 3794.59,
+        riskCap: 0.02,
         wins: 0,
         losses: 0,
         botRunning: false,
@@ -545,55 +551,9 @@
         });
       }
 
-      function isGoldMarketOpen() {
-        const now = new Date();
-        const day = now.getUTCDay();
-        if (day === 6) return false;
-        if (day === 0 && now.getUTCHours() < 22) return false;
-        if (day === 5 && now.getUTCHours() >= 22) return false;
-        return true;
-      }
-
-      function renderMarketStatus() {
-        const open = isGoldMarketOpen();
-        const banner = document.getElementById('marketStatusBanner');
-        const dot = document.getElementById('marketDot');
-        const title = document.getElementById('marketTitle');
-        const sub = document.getElementById('marketSub');
-        const badge = document.getElementById('marketBadge');
-
-        if (!banner) return;
-        if (open) {
-          banner.className = 'bg-emerald-500/15 border border-emerald-500/40 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2';
-          if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
-          if (title) {
-            title.textContent = 'GOLD MARKET OPEN (XAUUSD)';
-            title.className = 'text-xs font-bold text-emerald-300';
-          }
-          if (sub) {
-            sub.textContent = 'Live spot session active • Watch spread & volatility';
-            sub.className = 'block text-[10px] text-emerald-200/80 truncate';
-          }
-          if (badge) {
-            badge.textContent = 'OPEN';
-            badge.className = 'text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-200 shrink-0';
-          }
-        } else {
-          banner.className = 'bg-rose-500/15 border border-rose-500/40 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2';
-          if (dot) dot.className = 'w-2 h-2 rounded-full bg-rose-400 shrink-0';
-          if (title) {
-            title.textContent = 'GOLD MARKET CLOSED (WEEKEND)';
-            title.className = 'text-xs font-bold text-rose-300';
-          }
-          if (sub) {
-            sub.textContent = 'Spot XAUUSD closed for weekend • Opens Monday';
-            sub.className = 'block text-[10px] text-rose-200/80 truncate';
-          }
-          if (badge) {
-            badge.textContent = 'CLOSED';
-            badge.className = 'text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-rose-500/20 text-rose-200 shrink-0';
-          }
-        }
+      function renderPinDisplay() {
+        const pinDisp = document.getElementById('currentPinDisplay');
+        if (pinDisp) pinDisp.textContent = String(state.realPin || '1234');
       }
 
       function formatMoney(num) {
@@ -627,13 +587,13 @@
         const addrEl = document.getElementById('botBep20Address');
         if (addrEl) addrEl.textContent = BOT_BEP20_ADDRESS;
 
-        const pinSetInput = document.getElementById('setPinInput');
-        if (pinSetInput) pinSetInput.value = state.realPin || '1234';
+        const riskSel = document.getElementById('riskSelect');
+        if (riskSel) riskSel.value = String(state.riskCap || 0.02);
 
         const capInput = document.getElementById('capitalInput');
         if (capInput) capInput.value = state.baseCapital || 10;
 
-        renderMarketStatus();
+        renderPinDisplay();
         setWalletMode(state.walletMode || 'deposit');
         renderAll();
         initTradingView();
@@ -880,14 +840,6 @@
       }
 
       function runScalpTick() {
-        const allowClosed = !!(document.getElementById('allowClosedTradeCheckbox') || {}).checked;
-        if (!isGoldMarketOpen() && !allowClosed) {
-          state.guardMessage = 'Gold market is CLOSED (weekend). Enable testing option above or wait for market open.';
-          stopBot();
-          renderAll();
-          return;
-        }
-
         if (state.balance <= 0.50) {
           state.guardMessage = 'Balance too low for safe risk sizing. Deposit $10+ or Reset.';
           stopBot();
@@ -896,7 +848,9 @@
         }
 
         const riskSelect = document.getElementById('riskSelect');
-        const riskPct = Math.min(0.02, parseFloat(riskSelect ? riskSelect.value : '0.02') || 0.02);
+        const riskPct = parseFloat(riskSelect ? riskSelect.value : String(state.riskCap || 0.02)) || 0.02;
+        state.riskCap = riskPct;
+
         const side = Math.random() > 0.5 ? 'BUY' : 'SELL';
         const deltaPrice = Math.random() * 1.2 - 0.6;
         state.xauPrice = Math.max(2000, Math.round((state.xauPrice + deltaPrice) * 100) / 100);
@@ -912,8 +866,8 @@
           const winMult = 0.85 + Math.random() * 0.45;
           pnl = Math.round(riskAmount * winMult * 100) / 100;
         } else {
-          const cappedLoss = Math.min(riskAmount, state.balance * 0.02);
-          pnl = -Math.round(cappedLoss * (0.40 + Math.random() * 0.35) * 100) / 100;
+          const lossMult = 0.45 + Math.random() * 0.50;
+          pnl = -Math.round(riskAmount * lossMult * 100) / 100;
         }
 
         state.balance = Math.max(0, Math.round((state.balance + pnl) * 100) / 100);
@@ -948,12 +902,6 @@
       function startBot() {
         requireRealLogin(function () {
           if (state.botRunning) return;
-          const allowClosed = !!(document.getElementById('allowClosedTradeCheckbox') || {}).checked;
-          if (!isGoldMarketOpen() && !allowClosed) {
-            state.guardMessage = 'Gold market is CLOSED today (weekend). Check the testing box below if you want to test while closed.';
-            renderAll();
-            return;
-          }
 
           const capInput = document.getElementById('capitalInput');
           const inputCap = parseFloat(capInput ? capInput.value : '');
@@ -968,6 +916,9 @@
             renderAll();
             return;
           }
+
+          const riskSelect = document.getElementById('riskSelect');
+          if (riskSelect) state.riskCap = parseFloat(riskSelect.value) || 0.02;
 
           state.guardMessage = '';
           state.peakBalance = Math.max(state.peakBalance, state.balance);
@@ -1070,11 +1021,17 @@
         const xauEl = document.getElementById('xauPriceDisplay');
         const wrEl = document.getElementById('winRateDisplay');
         const trEl = document.getElementById('tradesDisplay');
+        const riskBadge = document.getElementById('activeRiskBadge');
 
         if (balEl) balEl.textContent = formatMoney(state.balance);
         if (wBalEl) wBalEl.textContent = formatMoney(state.balance);
         if (wNetEl) {
           wNetEl.textContent = 'Deposited: ' + formatMoney(state.totalDeposited) + ' • Withdrawn: ' + formatMoney(state.totalWithdrawn);
+        }
+
+        if (riskBadge) {
+          const pctLabel = Math.round((state.riskCap || 0.02) * 100);
+          riskBadge.textContent = pctLabel + '% Risk • 12% Guard';
         }
 
         if (guardEl) {
@@ -1102,6 +1059,7 @@
         if (wrEl) wrEl.textContent = winRate + '%';
         if (trEl) trEl.textContent = state.wins + 'W / ' + state.losses + 'L';
 
+        renderPinDisplay();
         updateAuthUI();
         updateBotButtonUI();
         renderTradeLogs();
@@ -1176,18 +1134,19 @@
               state.isLoggedIn = true;
               const nextFn = pendingActionAfterLogin;
               closeAuthModal();
+              renderPinDisplay();
               saveState();
               updateAuthUI();
               if (nextFn) nextFn();
             } else {
-              if (pinVal && pinVal === (state.realPin || '1234')) {
+              if (pinVal && pinVal === String(state.realPin || '1234')) {
                 state.isLoggedIn = true;
                 const nextFn = pendingActionAfterLogin;
                 closeAuthModal();
                 updateAuthUI();
                 if (nextFn) nextFn();
               } else if (errEl) {
-                errEl.textContent = 'Incorrect PIN. Default PIN is 1234.';
+                errEl.textContent = 'Incorrect PIN. Check your active PIN in Security tab.';
                 errEl.classList.remove('hidden');
               }
             }
@@ -1235,6 +1194,15 @@
         if (modeDep) modeDep.addEventListener('click', function () { setWalletMode('deposit'); });
         if (modeWit) modeWit.addEventListener('click', function () { setWalletMode('withdraw'); });
 
+        const riskSelect = document.getElementById('riskSelect');
+        if (riskSelect) {
+          riskSelect.addEventListener('change', function () {
+            state.riskCap = parseFloat(riskSelect.value) || 0.02;
+            saveState();
+            renderAll();
+          });
+        }
+
         document.querySelectorAll('.preset-btn').forEach(function (btn) {
           btn.addEventListener('click', function () {
             const input = document.getElementById('walletAmountInput');
@@ -1273,19 +1241,23 @@
             const pinIn = document.getElementById('setPinInput');
             const fb = document.getElementById('pinFeedback');
             const val = pinIn ? pinIn.value.trim() : '';
-            if (val.length < 4) {
+            if (!val || val.length < 4) {
               if (fb) {
-                fb.textContent = 'Enter at least 4 digits for PIN.';
+                fb.textContent = 'Enter at least 4 digits for your new PIN.';
+                fb.className = 'text-xs font-medium rounded-xl px-3 py-2 bg-rose-500/15 text-rose-300 border border-rose-500/30';
                 fb.classList.remove('hidden');
               }
               return;
             }
             state.realPin = val;
             state.isLoggedIn = true;
+            if (pinIn) pinIn.value = '';
+            renderPinDisplay();
             saveState();
             updateAuthUI();
             if (fb) {
-              fb.textContent = 'PIN saved successfully.';
+              fb.textContent = 'PIN updated to "' + val + '". Next time you login, use ' + val + '.';
+              fb.className = 'text-xs font-medium rounded-xl px-3 py-2 bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
               fb.classList.remove('hidden');
             }
           });
