@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="am">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -74,6 +74,7 @@
       margin-top: 10px;
     }
     .btn-primary { background: #2563eb; color: #fff; }
+    .btn-withdraw { background: #d97706; color: #fff; }
     .btn-secondary { background: #1f2937; color: #e5e7eb; }
     .btn-approve { background: #16a34a; color: #fff; width: auto; padding: 8px 14px; margin-top: 0; }
     .btn-reject { background: #dc2626; color: #fff; width: auto; padding: 8px 14px; margin-top: 0; }
@@ -115,16 +116,16 @@
     <!-- AUTH CARD -->
     <div id="authCard" class="card">
       <h2 style="margin:0 0 6px;">Habesha Scalper Bot</h2>
-      <div class="muted">ግባ ወይም አዲስ አካውንት ክፈት</div>
+      <div class="muted">Sign in or create a new account</div>
 
-      <label>ኢሜይል (Email)</label>
+      <label>Email</label>
       <input id="emailInput" type="email" placeholder="example@gmail.com" />
 
-      <label>የይለፍ ቃል (Password)</label>
-      <input id="passwordInput" type="password" placeholder="ቢያንስ 6 ፊደላት" />
+      <label>Password</label>
+      <input id="passwordInput" type="password" placeholder="At least 6 characters" />
 
-      <button class="btn-primary" onclick="signIn()">ግባ (Login)</button>
-      <button class="btn-secondary" onclick="signUp()">አዲስ አካውንት ክፈት (Sign Up)</button>
+      <button class="btn-primary" onclick="signIn()">Login</button>
+      <button class="btn-secondary" onclick="signUp()">Sign Up</button>
       <div id="authStatus" class="status-msg"></div>
     </div>
 
@@ -138,7 +139,7 @@
         <span id="roleBadge" class="badge badge-user">USER</span>
       </div>
 
-      <label>የአካውንት ሁኔታ (Account Mode)</label>
+      <label>Account Mode</label>
       <select id="modeSelect" onchange="updateActiveBalanceView()">
         <option value="demo">Demo Mode (Virtual Balance)</option>
         <option value="real">Real Mode (Live Balance)</option>
@@ -147,7 +148,7 @@
       <div class="balance-box">
         <div>Demo Balance: <strong id="demoBalText">$0.00</strong></div>
         <div>Real Balance: <strong id="realBalText">$0.00</strong></div>
-        <div>ንቁ ሚዛን (Active): <span id="activeBalText" class="active-bal">$0.00</span></div>
+        <div>Active Balance: <span id="activeBalText" class="active-bal">$0.00</span></div>
       </div>
 
       <button class="btn-secondary" onclick="loadProfile()">Refresh Balance</button>
@@ -158,28 +159,48 @@
     <!-- DEPOSIT REQUEST CARD -->
     <div id="depositCard" class="card hidden">
       <h3 style="margin:0 0 6px;">USDT (BEP20) Deposit</h3>
-      <div class="muted">በBEP20 (BNB Smart Chain) ኔትወርክ USDT ልከህ የክፍያ ማረጋገጫ ፎቶ ላክ</div>
+      <div class="muted">Send USDT via BEP20 (BNB Smart Chain) and upload your payment proof</div>
 
-      <label>የመቀበያ BEP20 Wallet Address</label>
+      <label>Receiving BEP20 Wallet Address</label>
       <div class="wallet-box" id="bep20AddressText">0xa987560f651e2549d64d548a115bd27e9b652b50</div>
-      <button class="btn-secondary" onclick="copyWallet()">Address ቅዳ (Copy)</button>
+      <button class="btn-secondary" onclick="copyWallet()">Copy Address</button>
 
       <form id="depositForm" onsubmit="submitDeposit(event)">
-        <label>የገንዘብ መጠን (Amount in USD / USDT)</label>
-        <input id="depositAmount" type="number" step="0.01" min="1" placeholder="ለምሳሌ 10" required />
+        <label>Amount (USD / USDT)</label>
+        <input id="depositAmount" type="number" step="0.01" min="1" placeholder="e.g. 10" required />
 
-        <label>Transaction Hash / TXID (አማራጭ)</label>
+        <label>Transaction Hash / TXID (Optional)</label>
         <input id="txHashInput" type="text" placeholder="0x..." />
 
-        <label>የክፍያ ማረጋገጫ ፎቶ (Proof Screenshot)</label>
+        <label>Proof Screenshot</label>
         <input id="proofFileInput" type="file" accept="image/*" required />
 
-        <button class="btn-primary" type="submit">የDeposit ጥያቄ ላክ</button>
+        <button class="btn-primary" type="submit">Submit Deposit Request</button>
       </form>
       <div id="depositStatus" class="status-msg"></div>
 
-      <h4 style="margin:18px 0 6px;">የእኔ Deposit ጥያቄዎች</h4>
-      <div id="myRequestsList" class="muted">በመጫን ላይ...</div>
+      <h4 style="margin:18px 0 6px;">My Deposit Requests</h4>
+      <div id="myRequestsList" class="muted">Loading...</div>
+    </div>
+
+    <!-- WITHDRAW REQUEST CARD -->
+    <div id="withdrawCard" class="card hidden">
+      <h3 style="margin:0 0 6px;">USDT (BEP20) Withdraw</h3>
+      <div class="muted">Enter the amount to withdraw from Real Balance and your BEP20 address</div>
+
+      <form id="withdrawForm" onsubmit="submitWithdraw(event)">
+        <label>Withdraw Amount (USD / USDT)</label>
+        <input id="withdrawAmount" type="number" step="0.01" min="1" placeholder="e.g. 10" required />
+
+        <label>Destination BEP20 Wallet Address</label>
+        <input id="withdrawWalletInput" type="text" placeholder="0x..." required />
+
+        <button class="btn-withdraw" type="submit">Submit Withdraw Request</button>
+      </form>
+      <div id="withdrawStatus" class="status-msg"></div>
+
+      <h4 style="margin:18px 0 6px;">My Withdraw Requests</h4>
+      <div id="myWithdrawsList" class="muted">Loading...</div>
     </div>
 
     <!-- OWNER APPROVAL PANEL -->
@@ -188,8 +209,13 @@
         <h3 style="margin:0;">Owner Approval Panel</h3>
         <button class="btn-secondary" style="width:auto; padding:6px 12px; margin:0;" onclick="loadAllRequests()">Refresh</button>
       </div>
-      <div class="muted">የተጠቃሚዎችን የBEP20 Deposit ጥያቄዎች አረጋግጥ</div>
-      <div id="ownerRequestsList" style="margin-top:8px;">በመጫን ላይ...</div>
+      <div class="muted">Review and approve or reject BEP20 Deposit and Withdraw requests</div>
+
+      <h4 style="margin:14px 0 4px;">Deposit Requests</h4>
+      <div id="ownerRequestsList" style="margin-top:6px;">Loading...</div>
+
+      <h4 style="margin:18px 0 4px;">Withdraw Requests</h4>
+      <div id="ownerWithdrawsList" style="margin-top:6px;">Loading...</div>
     </div>
   </div>
 
@@ -207,7 +233,7 @@
 
     function copyWallet() {
       navigator.clipboard?.writeText(BEP20_WALLET);
-      setStatus("depositStatus", "BEP20 Wallet Address ተቀድቷል።");
+      setStatus("depositStatus", "BEP20 Wallet Address copied.");
     }
 
     function setStatus(id, msg) {
@@ -216,21 +242,21 @@
     }
 
     async function signIn() {
-      setStatus("authStatus", "በመግባት ላይ...");
+      setStatus("authStatus", "Signing in...");
       const email = document.getElementById("emailInput").value.trim();
       const password = document.getElementById("passwordInput").value;
       const { error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) setStatus("authStatus", "መግባት አልተቻለም: " + error.message);
+      if (error) setStatus("authStatus", "Login failed: " + error.message);
       else setStatus("authStatus", "");
     }
 
     async function signUp() {
-      setStatus("authStatus", "አካውንት በመፍጠር ላይ...");
+      setStatus("authStatus", "Creating account...");
       const email = document.getElementById("emailInput").value.trim();
       const password = document.getElementById("passwordInput").value;
       const { error } = await sb.auth.signUp({ email, password });
-      if (error) setStatus("authStatus", "ምዝገባ አልተሳካም: " + error.message);
-      else setStatus("authStatus", "አካውንት ተፈጥሯል። ኢሜይል ማረጋገጫ ካስፈለገ ያረጋግጡ ወይም ይግቡ።");
+      if (error) setStatus("authStatus", "Sign up failed: " + error.message);
+      else setStatus("authStatus", "Account created. Check your email if confirmation is required, or log in.");
     }
 
     async function signOut() {
@@ -250,7 +276,7 @@
 
     async function loadProfile() {
       if (!currentUser) return;
-      setStatus("dashStatus", "ሚዛን በማምጣት ላይ...");
+      setStatus("dashStatus", "Loading balance...");
 
       const { data, error } = await sb
         .from("profiles")
@@ -259,7 +285,7 @@
         .single();
 
       if (error) {
-        setStatus("dashStatus", "ፕሮፋይል ማምጣት አልተቻለም: " + error.message);
+        setStatus("dashStatus", "Failed to load profile: " + error.message);
         return;
       }
 
@@ -280,8 +306,9 @@
       }
 
       updateActiveBalanceView();
-      setStatus("dashStatus", "ከSupabase ጋር ተገናኝቷል።");
+      setStatus("dashStatus", "Connected to Supabase.");
       await loadMyRequests();
+      await loadMyWithdraws();
     }
 
     async function submitDeposit(e) {
@@ -293,11 +320,11 @@
       const file = document.getElementById("proofFileInput").files[0];
 
       if (!amount || amount <= 0 || !file) {
-        setStatus("depositStatus", "እባክዎ ትክክለኛ መጠን እና ፎቶ ይምረጡ።");
+        setStatus("depositStatus", "Please enter a valid amount and select a proof image.");
         return;
       }
 
-      setStatus("depositStatus", "ፎቶ በመጫን ላይ...");
+      setStatus("depositStatus", "Uploading proof image...");
 
       const ext = file.name.split(".").pop() || "jpg";
       const filePath = `${currentUser.id}/${Date.now()}.${ext}`;
@@ -307,7 +334,7 @@
         .upload(filePath, file, { upsert: false });
 
       if (uploadError) {
-        setStatus("depositStatus", "ፎቶ መጫን አልተቻለም: " + uploadError.message);
+        setStatus("depositStatus", "Image upload failed: " + uploadError.message);
         return;
       }
 
@@ -328,13 +355,55 @@
         });
 
       if (insertError) {
-        setStatus("depositStatus", "ጥያቄ መመዝገብ አልተቻለም: " + insertError.message);
+        setStatus("depositStatus", "Failed to submit deposit request: " + insertError.message);
         return;
       }
 
       document.getElementById("depositForm").reset();
-      setStatus("depositStatus", "የDeposit ጥያቄዎ በስኬት ተልኳል! የOwner ማረጋገጫ በመጠባበቅ ላይ ነው።");
+      setStatus("depositStatus", "Deposit request submitted! Waiting for Owner approval.");
       await loadMyRequests();
+      if (currentProfile?.is_owner) await loadAllRequests();
+    }
+
+    async function submitWithdraw(e) {
+      e.preventDefault();
+      if (!currentUser || !currentProfile) return;
+
+      const amount = parseFloat(document.getElementById("withdrawAmount").value);
+      const wallet = document.getElementById("withdrawWalletInput").value.trim();
+      const realBal = Number(currentProfile.real_balance || 0);
+
+      if (!amount || amount <= 0 || !wallet) {
+        setStatus("withdrawStatus", "Please enter a valid amount and BEP20 wallet address.");
+        return;
+      }
+
+      if (amount > realBal) {
+        setStatus("withdrawStatus", `Insufficient Real Balance (Available: $${realBal.toFixed(2)}).`);
+        return;
+      }
+
+      setStatus("withdrawStatus", "Submitting withdraw request...");
+
+      const { error } = await sb
+        .from("withdraw_requests")
+        .insert({
+          user_id: currentUser.id,
+          email: currentUser.email,
+          amount: amount,
+          network: "BEP20",
+          wallet_address: wallet,
+          status: "pending"
+        });
+
+      if (error) {
+        setStatus("withdrawStatus", "Failed to submit withdraw request: " + error.message);
+        return;
+      }
+
+      document.getElementById("withdrawForm").reset();
+      setStatus("withdrawStatus", "Withdraw request submitted! Waiting for Owner approval.");
+      await loadMyWithdraws();
       if (currentProfile?.is_owner) await loadAllRequests();
     }
 
@@ -348,12 +417,12 @@
         .order("created_at", { ascending: false });
 
       if (error) {
-        box.textContent = "ማምጣት አልተቻለም: " + error.message;
+        box.textContent = "Failed to load: " + error.message;
         return;
       }
 
       if (!data || data.length === 0) {
-        box.textContent = "እስካሁን የላኩት Deposit ጥያቄ የለም።";
+        box.textContent = "No deposit requests yet.";
         return;
       }
 
@@ -369,6 +438,37 @@
       `).join("");
     }
 
+    async function loadMyWithdraws() {
+      if (!currentUser) return;
+      const box = document.getElementById("myWithdrawsList");
+      const { data, error } = await sb
+        .from("withdraw_requests")
+        .select("*")
+        .eq("user_id", currentUser.id)
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        box.textContent = "Failed to load: " + error.message;
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        box.textContent = "No withdraw requests yet.";
+        return;
+      }
+
+      box.innerHTML = data.map(r => `
+        <div class="req-item">
+          <div class="row-between">
+            <strong>$${Number(r.amount).toFixed(2)} (${r.network})</strong>
+            <span class="status-${r.status}">${r.status.toUpperCase()}</span>
+          </div>
+          <div class="muted">To: ${r.wallet_address}</div>
+          <div class="muted">${new Date(r.created_at).toLocaleString()}</div>
+        </div>
+      `).join("");
+    }
+
     async function loadAllRequests() {
       const box = document.getElementById("ownerRequestsList");
       const { data, error } = await sb
@@ -377,36 +477,61 @@
         .order("created_at", { ascending: false });
 
       if (error) {
-        box.innerHTML = `<div class="status-msg">ማምጣት አልተቻለም: ${error.message}</div>`;
-        return;
-      }
-
-      if (!data || data.length === 0) {
-        box.innerHTML = `<div class="muted">ምንም የDeposit ጥያቄ የለም።</div>`;
-        return;
-      }
-
-      box.innerHTML = data.map(r => `
-        <div class="req-item">
-          <div class="row-between">
-            <strong>${r.email || r.user_id}</strong>
-            <span class="status-${r.status}">${r.status.toUpperCase()}</span>
-          </div>
-          <div>መጠን: <strong>$${Number(r.amount).toFixed(2)}</strong> (${r.network})</div>
-          ${r.tx_hash ? `<div class="muted">TXID: ${r.tx_hash}</div>` : ""}
-          <img class="proof-thumb" src="${r.proof_url}" alt="Proof" />
-          ${r.status === "pending" ? `
-            <div class="row-between" style="margin-top:10px;">
-              <button class="btn-approve" onclick="reviewRequest('${r.id}', '${r.user_id}', ${Number(r.amount)}, 'approved')">Approve</button>
-              <button class="btn-reject" onclick="reviewRequest('${r.id}', '${r.user_id}', ${Number(r.amount)}, 'rejected')">Reject</button>
+        box.innerHTML = `<div class="status-msg">Failed to load: ${error.message}</div>`;
+      } else if (!data || data.length === 0) {
+        box.innerHTML = `<div class="muted">No deposit requests found.</div>`;
+      } else {
+        box.innerHTML = data.map(r => `
+          <div class="req-item">
+            <div class="row-between">
+              <strong>${r.email || r.user_id}</strong>
+              <span class="status-${r.status}">${r.status.toUpperCase()}</span>
             </div>
-          ` : ""}
-        </div>
-      `).join("");
+            <div>Amount: <strong>$${Number(r.amount).toFixed(2)}</strong> (${r.network})</div>
+            ${r.tx_hash ? `<div class="muted">TXID: ${r.tx_hash}</div>` : ""}
+            <img class="proof-thumb" src="${r.proof_url}" alt="Proof" />
+            ${r.status === "pending" ? `
+              <div class="row-between" style="margin-top:10px;">
+                <button class="btn-approve" onclick="reviewDeposit('${r.id}', '${r.user_id}', ${Number(r.amount)}, 'approved')">Approve</button>
+                <button class="btn-reject" onclick="reviewDeposit('${r.id}', '${r.user_id}', ${Number(r.amount)}, 'rejected')">Reject</button>
+              </div>
+            ` : ""}
+          </div>
+        `).join("");
+      }
+
+      const wBox = document.getElementById("ownerWithdrawsList");
+      const { data: wData, error: wError } = await sb
+        .from("withdraw_requests")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (wError) {
+        wBox.innerHTML = `<div class="status-msg">Failed to load: ${wError.message}</div>`;
+      } else if (!wData || wData.length === 0) {
+        wBox.innerHTML = `<div class="muted">No withdraw requests found.</div>`;
+      } else {
+        wBox.innerHTML = wData.map(r => `
+          <div class="req-item">
+            <div class="row-between">
+              <strong>${r.email || r.user_id}</strong>
+              <span class="status-${r.status}">${r.status.toUpperCase()}</span>
+            </div>
+            <div>Amount: <strong>$${Number(r.amount).toFixed(2)}</strong> (${r.network})</div>
+            <div class="muted">Wallet: ${r.wallet_address}</div>
+            ${r.status === "pending" ? `
+              <div class="row-between" style="margin-top:10px;">
+                <button class="btn-approve" onclick="reviewWithdraw('${r.id}', '${r.user_id}', ${Number(r.amount)}, 'approved')">Approve</button>
+                <button class="btn-reject" onclick="reviewWithdraw('${r.id}', '${r.user_id}', ${Number(r.amount)}, 'rejected')">Reject</button>
+              </div>
+            ` : ""}
+          </div>
+        `).join("");
+      }
     }
 
-    async function reviewRequest(requestId, userId, amount, decision) {
-      setStatus("dashStatus", "በማዘመን ላይ...");
+    async function reviewDeposit(requestId, userId, amount, decision) {
+      setStatus("dashStatus", "Updating...");
 
       const { error: reqErr } = await sb
         .from("deposit_requests")
@@ -418,7 +543,7 @@
         .eq("id", requestId);
 
       if (reqErr) {
-        setStatus("dashStatus", "ጥያቄ ማዘመን አልተቻለም: " + reqErr.message);
+        setStatus("dashStatus", "Failed to update request: " + reqErr.message);
         return;
       }
 
@@ -430,7 +555,7 @@
           .single();
 
         if (getErr) {
-          setStatus("dashStatus", "የተጠቃሚ ሚዛን ማግኘት አልተቻለም: " + getErr.message);
+          setStatus("dashStatus", "Failed to fetch user balance: " + getErr.message);
           return;
         }
 
@@ -441,12 +566,63 @@
           .eq("id", userId);
 
         if (updErr) {
-          setStatus("dashStatus", "Real Balance መጨመር አልተቻለም: " + updErr.message);
+          setStatus("dashStatus", "Failed to update Real Balance: " + updErr.message);
           return;
         }
       }
 
-      setStatus("dashStatus", `ጥያቄው ${decision.toUpperCase()} ሆኗል።`);
+      setStatus("dashStatus", `Deposit request ${decision.toUpperCase()}.`);
+      await loadProfile();
+    }
+
+    async function reviewWithdraw(requestId, userId, amount, decision) {
+      setStatus("dashStatus", "Updating...");
+
+      if (decision === "approved") {
+        const { data: targetProf, error: getErr } = await sb
+          .from("profiles")
+          .select("real_balance")
+          .eq("id", userId)
+          .single();
+
+        if (getErr) {
+          setStatus("dashStatus", "Failed to fetch user balance: " + getErr.message);
+          return;
+        }
+
+        const currentReal = Number(targetProf.real_balance || 0);
+        if (currentReal < Number(amount)) {
+          setStatus("dashStatus", `Insufficient user Real Balance ($${currentReal.toFixed(2)}).`);
+          return;
+        }
+
+        const newReal = currentReal - Number(amount);
+        const { error: updErr } = await sb
+          .from("profiles")
+          .update({ real_balance: newReal })
+          .eq("id", userId);
+
+        if (updErr) {
+          setStatus("dashStatus", "Failed to deduct Real Balance: " + updErr.message);
+          return;
+        }
+      }
+
+      const { error: reqErr } = await sb
+        .from("withdraw_requests")
+        .update({
+          status: decision,
+          reviewed_at: new Date().toISOString(),
+          reviewed_by: currentUser.id
+        })
+        .eq("id", requestId);
+
+      if (reqErr) {
+        setStatus("dashStatus", "Failed to update request: " + reqErr.message);
+        return;
+      }
+
+      setStatus("dashStatus", `Withdraw request ${decision.toUpperCase()}.`);
       await loadProfile();
     }
 
@@ -456,12 +632,14 @@
         document.getElementById("authCard").classList.add("hidden");
         document.getElementById("dashCard").classList.remove("hidden");
         document.getElementById("depositCard").classList.remove("hidden");
+        document.getElementById("withdrawCard").classList.remove("hidden");
         loadProfile();
       } else {
         currentProfile = null;
         document.getElementById("authCard").classList.remove("hidden");
         document.getElementById("dashCard").classList.add("hidden");
         document.getElementById("depositCard").classList.add("hidden");
+        document.getElementById("withdrawCard").classList.add("hidden");
         document.getElementById("ownerCard").classList.add("hidden");
       }
     });
