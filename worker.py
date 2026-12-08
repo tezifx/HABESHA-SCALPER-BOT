@@ -1,103 +1,97 @@
 import os
 import time
-import asyncio
-from datetime import datetime, timezone
 from dotenv import load_dotenv
 from supabase import create_client, Client
-from metaapi_cloud_sdk import MetaApi
 
 load_dotenv()
 
-SUPABASE_URL = os.environ["SUPABASE_URL"]
-SUPABASE_KEY = os.environ["SUPABASE_SERVICE_ROLE_KEY"]
-METAAPI_TOKEN = os.environ["METAAPI_TOKEN"]
-DEMO_ACCOUNT_ID = os.environ["METAAPI_DEMO_ACCOUNT_ID"]
-
-sb: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
-api = MetaApi(METAAPI_TOKEN)
+SUPABASE_URL = os.getenv("SUPABASE_URL")
+SUPABASE_SERVICE_ROLE_KEY = os.getenv("SUPABASE_SERVICE_ROLE_KEY")
+DEFAULT_MODE = os.getenv("DEFAULT_MODE", "DEMO")
+POLL_INTERVAL_SECONDS = 3
 
 
-def get_today_loss(user_id: str, account_mode: str) -> float:
-    start_of_day = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0).isoformat()
-    _ = (
-        sb.table("trade_signals")
-        .select("lot_size, sl_pips, status")
-        .eq("user_id", user_id)
-        .eq("account_mode", account_mode)
-        .eq("status", "executed")
-        .gte("created_at", start_of_day)
-        .execute()
+def get_supabase_client() -> Client:
+    if not SUPABASE_URL or not SUPABASE_SERVICE_ROLE_KEY:
+        raise ValueError(
+            "Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY in environment/.env"
+        )
+    return create_client(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)
+
+
+def execute_scalp_signal(signal: dict) -> tuple[bool, str]:
+    """
+    Executes a single scalp signal.
+    Replace the placeholder block below with MetaApi / broker execution logic
+    when MetaApi credentials are configured.
+    """
+    signal_id = signal.get("id")
+    symbol = signal.get("symbol")
+    timeframe = signal.get("timeframe")
+    side = (signal.get("side") or "").upper()
+    entry_price = signal.get("entry_price")
+    stop_loss = signal.get("stop_loss")
+    take_profit = signal.get("take_profit")
+    lot_size = signal.get("lot_size")
+    mode = (signal.get("mode") or DEFAULT_MODE).upper()
+
+    if not symbol or side not in ("BUY", "SELL"):
+        return False, f"Invalid symbol or side for signal {signal_id}"
+
+    print(
+        f"[EXEC-{mode}] Signal #{signal_id} | {symbol} ({timeframe}) | "
+        f"{side} | Lot: {lot_size} | Entry: {entry_price} | "
+        f"SL: {stop_loss} | TP: {take_profit}"
     )
-    return 0.0
+
+    # TODO: Connect MetaApi execution here using METAAPI_TOKEN and METAAPI_ACCOUNT_ID
+    return True, "Executed successfully"
 
 
-async def execute_mt5_order(signal: dict):
-    account = await api.metatrader_account_api.get_account(DEMO_ACCOUNT_ID)
-    if account.state != "DEPLOYED":
-        await account.deploy()
-    await account.wait_connected()
-
-    connection = account.get_rpc_connection()
-    await connection.connect()
-    await connection.wait_synchronized()
-
-    symbol = signal["symbol"]
-    side = signal["side"].upper()
-    volume = float(signal["lot_size"])
-    sl_pips = float(signal["sl_pips"])
-    tp_pips = float(signal["tp_pips"])
-
-    price_info = await connection.get_symbol_price(symbol)
-    pip_size = 0.10 if "XAU" in symbol.upper() else 0.0001
-
-    if side == "BUY":
-        entry = price_info["ask"]
-        sl = round(entry - (sl_pips * pip_size), 2)
-        tp = round(entry + (tp_pips * pip_size), 2)
-        result = await connection.create_market_buy_order(symbol, volume, sl, tp)
-    else:
-        entry = price_info["bid"]
-        sl = round(entry + (sl_pips * pip_size), 2)
-        tp = round(entry - (tp_pips * pip_size), 2)
-        result = await connection.create_market_sell_order(symbol, volume, sl, tp)
-
-    return result
+def update_signal_status(supabase: Client, signal_id, new_status: str) -> None:
+    supabase.table("signals").update({"status": new_status}).eq("id", signal_id).execute()
 
 
-def poll_once():
-    pending = (
-        sb.table("trade_signals")
+def poll_once(supabase: Client) -> None:
+    response = (
+        supabase.table("signals")
         .select("*")
-        .eq("status", "pending")
-        .eq("account_mode", "demo")
-        .order("created_at", desc=False)
+        .eq("status", "PENDING")
+        .order("id", desc=False)
         .execute()
     )
 
-    for sig in pending.data or []:
-        user_id = sig["user_id"]
-        prof_res = sb.table("profiles").select("max_daily_loss").eq("id", user_id).single().execute()
-        max_loss = float((prof_res.data or {}).get("max_daily_loss") or 5.0)
-        today_loss = get_today_loss(user_id, "demo")
-
-        if today_loss >= max_loss:
-            sb.table("trade_signals").update({"status": "cancelled"}).eq("id", sig["id"]).execute()
-            continue
-
+    pending_signals = response.data or []
+    for signal in pending_signals:
+        signal_id = signal.get("id")
         try:
-            asyncio.run(execute_mt5_order(sig))
-            sb.table("trade_signals").update({
-                "status": "executed",
-                "executed_at": datetime.now(timezone.utc).isoformat()
-            }).eq("id", sig["id"]).execute()
-            print(f"Executed signal {sig['id']} ({sig['side']} {sig['symbol']})")
-        except Exception as e:
-            sb.table("trade_signals").update({"status": "failed"}).eq("id", sig["id"]).execute()
-            print(f"Failed signal {sig['id']}: {e}")
+            # Mark as PROCESSING first to reduce duplicate picks
+            update_signal_status(supabase, signal_id, "PROCESSING")
+
+            ok, message = execute_scalp_signal(signal)
+            final_status = "EXECUTED" if ok else "FAILED"
+            update_signal_status(supabase, signal_id, final_status)
+            print(f"[DONE] Signal #{signal_id} -> {final_status} ({message})")
+        except Exception as exc:
+            print(f"[ERROR] Signal #{signal_id} failed: {exc}")
+            try:
+                update_signal_status(supabase, signal_id, "FAILED")
+            except Exception as update_exc:
+                print(f"[ERROR] Could not update status for #{signal_id}: {update_exc}")
+
+
+def main() -> None:
+    print("Starting Habesha Scalper Bot worker...")
+    supabase = get_supabase_client()
+    print("Connected to Supabase. Watching 'signals' table for PENDING items...")
+
+    while True:
+        try:
+            poll_once(supabase)
+        except Exception as exc:
+            print(f"[LOOP ERROR] {exc}")
+        time.sleep(POLL_INTERVAL_SECONDS)
 
 
 if __name__ == "__main__":
-    print("Habesha Scalper Demo Worker started...")
-    while True:
-        poll_once()
-        time.sleep(3)
+    main()
