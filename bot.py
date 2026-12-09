@@ -11,7 +11,7 @@ API_SECRET = "tqeVQmKehvE02Q8ettfBqiu88V092uMzVnQoZQUREa3ZuILcfr1CE7Pj1ltRfcXl"
 BASE_URL = "https://testnet.binance.vision"
 
 SYMBOL = "BTCUSDT"
-INTERVAL = "5m"
+INTERVAL = "1m"
 CAPITAL_USD = 10.0
 BREAKEVEN_TRIGGER = 300.0
 TRAILING_STEP = 150.0
@@ -131,7 +131,7 @@ def run_bot():
                 usdt_free = get_usdt_free()
                 print(f"[WAIT] BTC: {price:.2f} | EMA5: {ema5:.2f} | EMA15: {ema15:.2f} | Daily Loss: ${daily_loss:.2f}/${MAX_DAILY_LOSS:.2f}")
 
-                if ema5 > ema15 and closes[-1] > closes[-2]:
+                if ema5 > ema15:
                     trade_usd = min(CAPITAL_USD, usdt_free)
                     raw_qty = trade_usd / price
                     qty_str = format_qty(raw_qty, 0.0001)
