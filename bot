@@ -1,0 +1,1 @@
+python3 -c 's=open("bot.py").read(); open("bot.py","w").write(s.replace("if price > ema15 or ema5 > ema15:","if True:").replace("if ema5 > ema15:","if True:"))'
