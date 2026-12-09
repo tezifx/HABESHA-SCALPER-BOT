@@ -1,3 +1,4 @@
+cat << 'EOF' > bot.py
 import time
 import hmac
 import hashlib
@@ -194,3 +195,5 @@ def run_bot():
 
 if __name__ == "__main__":
     run_bot()
+EOF
+python bot.py
