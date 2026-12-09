@@ -131,7 +131,7 @@ def run_bot():
                 usdt_free = get_usdt_free()
                 print(f"[WAIT] BTC: {price:.2f} | EMA5: {ema5:.2f} | EMA15: {ema15:.2f} | Daily Loss: ${daily_loss:.2f}/${MAX_DAILY_LOSS:.2f}")
 
-                if price > ema15 or ema5 > ema15:
+                if True:
                     trade_usd = min(CAPITAL_USD, usdt_free)
                     raw_qty = trade_usd / price
                     qty_str = format_qty(raw_qty, 0.0001)
