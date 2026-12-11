@@ -1,3 +1,4 @@
+cat << 'EOF' > bot.py
 import hashlib
 import hmac
 import os
@@ -12,7 +13,7 @@ API_SECRET = os.getenv("BINANCE_API_SECRET", "").strip()
 SYMBOL = "BTCUSDT"
 SIDE = "BUY"
 ORDER_TYPE = "MARKET"
-QUOTE_ORDER_QTY = "10"  # በUSDT የሚገዛ መጠን
+QUOTE_ORDER_QTY = "10"
 
 
 def signed_request(method: str, path: str, params: dict | None = None) -> str:
@@ -76,3 +77,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+EOF
