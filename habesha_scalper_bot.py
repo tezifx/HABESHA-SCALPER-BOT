@@ -35,7 +35,7 @@ def run_habesha_demo(
     ticks: int = 35,
     risk_pct: float = 3.0,
     tithing_pct: float = 10.0,
-    win_bias: float = 0.72,
+    win_bias: float = 0.85,  # Target ~80-90% win rate (approx. 1-2 losses per 10 trades)
 ):
     balance = start_balance
     price = start_price
